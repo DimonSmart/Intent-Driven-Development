@@ -17,3 +17,6 @@ artifacts/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local Factory run data and history
+.idd/factory/

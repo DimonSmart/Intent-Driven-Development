@@ -41,7 +41,7 @@
   "phases": [
     {
       "id": "entry",
-      "label": "Prepare before activation",
+      "label": "Initialize current and prepare",
       "fromCol": 0,
       "toCol": 2,
       "variant": "emphasis"
@@ -108,7 +108,7 @@
       "col": 3,
       "type": "backend",
       "label": "Fresh Planner",
-      "sublabel": "before activation",
+      "sublabel": "before first Task batch",
       "width": 184
     },
     {
@@ -286,7 +286,7 @@
       "title": "Preflight owns the gate",
       "items": [
         "Persist the original Git baseline and provenance before authorized durable writes.",
-        "Engineering owner changes precede Product Intent owner changes; validate coverage before activation."
+        "Engineering owner changes precede Product Intent owner changes; validate coverage before first Task batch."
       ]
     },
     {

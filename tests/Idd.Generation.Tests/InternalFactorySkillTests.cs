@@ -164,4 +164,30 @@ public sealed class InternalFactorySkillTests(GenerationFixture fixture)
                 GenerationFixture.NormalizeText(packaged));
         }
     }
+    [Theory]
+    [InlineData("codex")]
+    [InlineData("claude")]
+    public void FactoryLifecycle_UsesOneDirectoryAndArchivesBeforeTerminal(string platform)
+    {
+        var skills = Path.Combine(fixture.MarketplaceRoot, "plugins", platform, "idd-factory", "skills");
+        var supervisor = fixture.ReadText(Path.Combine(skills, "idd-factory-run", "SKILL.md"));
+        var root = fixture.ReadText(Path.Combine(skills, "idd-internal-factory-root", "SKILL.md"));
+        var preflight = fixture.ReadText(Path.Combine(skills, "idd-internal-factory-root", "references", "intent-preflight.md"));
+        Assert.Contains("sole unfinished-run predicate", root);
+        Assert.Contains("Exclusively create current", preflight);
+        Assert.Contains("no replacement", root);
+        Assert.Contains("Never copy/delete", root);
+        Assert.Contains("implementation-result.md", root);
+        Assert.Contains("Explicit legacy transition", root);
+        Assert.Contains("no-overwrite operations", root);
+        Assert.Contains("Never infer a legacy or completed run merely from missing request.md", root);
+        Assert.Contains("never substitute current HEAD for missing original baseline", preflight);
+        Assert.Contains("-completed/", root);
+        Assert.Contains("-cancelled/", root);
+        Assert.Contains("-replaced/", root);
+        Assert.Contains("Reject either COMPLETED reason if current still exists", supervisor);
+        Assert.Contains("explicitly selected Continue, Restart or Cancel mode", supervisor);
+        Assert.DoesNotContain("preparation/question.md", supervisor);
+        Assert.DoesNotContain("current/request.md` LAST", root);
+    }
 }

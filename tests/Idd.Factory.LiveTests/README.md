@@ -21,14 +21,14 @@ The host is started with MultiAgentV2 explicitly enabled; a model-selected
 runtime that does not report V2 fails the evaluation instead of silently
 testing a different spawn protocol.
 
-The new preparation-before-activation contract additionally requires explicit
-native-host scenarios: initial `# Question` with no active marker/Worker,
-authorized Engineering owner handoff from exact saved Q/A, fresh Planner,
-validated initial Task batch, marker-last activation and first Worker; plus
-pre-activation `# Done` with successful/failing final verification, and
-recovery from interrupted preparation. These live traces are not simulated by
-static contract tests and must not be marked passed unless a compatible host
-actually executes them.
+The unified lifecycle contract requires live evidence for initial Question
+with current retained and no Worker, authorized Engineering from exact Q/A,
+first Task acceptance, Done with or without Workers, failed verification,
+and interruption recovery. The normal end-to-end scenario runs two independent
+requests in the same workspace and checks that current itself is absent after
+each and that separate complete archives remain. See the lifecycle scenarios
+in the Factory workflow guide for cancellation, replacement, migration and
+archival failures. Static contracts are not evidence of live success.
 
 The evaluation checks observable properties:
 

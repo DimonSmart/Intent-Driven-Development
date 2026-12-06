@@ -86,15 +86,7 @@ One request may contain multiple durable Engineering decisions. The complete sem
 
 A new Factory entry may invoke normal `idd-engineering-change` during
 preflight and during the initial Planner question/answer cycle in
-`.idd/factory/preparation/`, while `.idd/factory/current/request.md` does
-not exist. The handoff carries the full original request and relevant exact Q/A;
-Factory itself does not map ENG owners, decide equivalence, allocate IDs, or
-write Rules. A valid first Task batch is prepared BEFORE writing the active
-marker last. Pending preparation or an orphaned plan is not active state.
-After active `request.md` exists, Engineering mutation is blocked, even
-before the first Worker. An Engineering-changing replacement or later active
-Planner answer cannot bypass the guard: complete/cancel and start a new
-complete request.
+`.idd/factory/current/` before any owner mutation. Only verified Root-authorized original Preparation before acceptance of the first Task batch permits Rule edits through idd-engineering-change; external, Worker, late Planner and replacement mutations remain blocked.
 
 `INDEX.md` carries `Next ID: ENG-NNNN`. Only new Rules consume sequential IDs; modifications, no-ops, and removals consume none. Valid legacy layers without allocator remain readable and acquire `max(current IDs) + 1` only immediately before their first real management mutation. Structural validation uses the shared Mechanical Engineering Validation checklist directly rather than routing Engineering management through another skill.
 

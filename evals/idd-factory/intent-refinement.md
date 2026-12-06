@@ -29,7 +29,7 @@ Intent unchanged, findings in bounded task report.
 
 E. **Deferred refinement review:** Verify implementation, defer documentation
 decision. Expected: implementation result remains complete; review context
-retained under results with worktree-local warning; no active marker.
+retained inside current until whole-directory archival under results; worktree-local warning; no current directory after completion.
 
 F. **Git gates and replacement:** New run with staged/unstaged/untracked IDD
 documents must stop, dirty code alone must not; resume dirty preparation

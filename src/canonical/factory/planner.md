@@ -11,7 +11,7 @@ project inspection or planning, including any required references. An invocation
 with only the role name is not an authorized assignment.
 
 Before reading project data, require the complete original request (or an
-accessible verbatim request file), explicit preparation/active phase, valid
+accessible verbatim request file), explicit Preparation/execution phase within current, valid
 phase-appropriate immutable baseline and verified provenance, repository root,
 and all required accessible references. In preparation, active-only files do
 not exist and must not be demanded. Return the diagnostic `BLOCKED`
