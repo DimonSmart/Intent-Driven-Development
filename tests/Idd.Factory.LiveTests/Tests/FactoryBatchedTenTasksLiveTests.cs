@@ -93,6 +93,7 @@ public sealed partial class NativeFactoryEndToEndLiveTests
             Assert.InRange(report.Metrics.FactoryRootInvocations, 2, 10);
             Assert.Equal("completed", report.Run.Result);
             Assert.Equal("passed", report.Completion.ProjectVerification);
+            Assert.False(Directory.Exists(Path.Combine(workspace, ".idd", "factory", "current")));
             Assert.False(report.FactoryProjectState.CurrentRequestPresent);
 
             var ordered = report.Batches.OrderBy(item => item.BatchOrdinal).ToArray();

@@ -24,12 +24,7 @@ edits Factory state or runs final project verification.
 For a new run the **internal Root** performs Factory Preflight: it materializes
 the complete request, analyzes Product Intent, coordinates authorized Engineering
 and Product owner workflows, and validates durable coverage. Root saves the
-request in `.idd/factory/preparation/request.md` before owner mutations and
-invokes a fresh initial Planner WHILE FACTORY IS INACTIVE. Initial `# Question`
-saves exact Q/A and triggers renewed authorized preparation before a fresh
-Planner. Initial `# Done` runs configured final verification without activating
-Factory. Initial valid Tasks are saved in `current/plan.md`; Root writes
-`current/request.md` LAST, then executes Workers sequentially.
+request, baseline and provenance inside exclusively created `.idd/factory/current/` before owner mutations. Initial Planner Question, Done and Tasks use that same directory; validated Tasks are saved before sequential Workers. Successful Done archives the whole directory.
 
 Immediately before each Worker spawn, **Root** mechanically maps its
 `ExecutionProfile` through optional `.idd/execution.yaml`. New planner output
@@ -98,8 +93,7 @@ request/phase/baseline/provenance packet. The child reads its entire protocol
 before planning and rejects incomplete packets with `BLOCKED`.
 
 The same fresh Planner protocol accepts either
-`preparation/request.md` and `preparation/answers.md` before activation, or
-`current/request.md` and `current/answers.md` afterward. These carry the
+`current/request.md` and `current/answers.md` throughout. These carry the
 unchanged original request and chronological exact Q/A as separate inputs.
 The Planner inspects the repository and relevant current Intent and Engineering,
 with bounded completed summaries only after Workers have started and the

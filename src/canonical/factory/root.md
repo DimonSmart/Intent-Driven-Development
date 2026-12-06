@@ -90,7 +90,7 @@ the host still owns exceptional descendant/OS-process cleanup.
 
 `references/intent-preflight.md` is the sole normative contract for request
 identity, modes, scope, owner actions, Git baseline/provenance, recovery,
-questions, activation and replacement. Read it in full. Root alone owns
+questions, initialization and replacement. Read it in full. Root alone owns
 Preflight; Supervisor only dispatches.
 
 For New, first perform read-only request/scope, host and managed Git baseline checks. Exclusively create current (use a single directory-create primitive that fails if the destination exists, not check-then-create with exist-ok). Save complete unchanged request, immutable original baseline and bounded provenance before any owner or implementation mutation. Preserve partial initialization and never substitute current HEAD for missing original baseline. Run Engineering then Product owner workflows, verify durable coverage, and invoke the initial Planner inside current. Save exact Q/A and renew authorized coverage as needed; valid Tasks are persisted in plan.md before Worker dispatch. Done goes to final verification and archival; Question, BLOCKED, invalid output and batch rotation preserve current. There is no separate activation or transfer.
@@ -155,7 +155,7 @@ completion from missing or incomplete files.
 
 ## Initial Planner
 
-For New, first perform read-only request/scope, host and managed Git baseline checks. Exclusively create current (use a single directory-create primitive that fails if the destination exists, not check-then-create with exist-ok). Save complete unchanged request, immutable original baseline and bounded provenance before any owner or implementation mutation. Preserve partial initialization and never substitute current HEAD for missing original baseline. Run Engineering then Product owner workflows, verify durable coverage, and invoke the initial Planner inside current. Save exact Q/A and renew authorized coverage as needed; valid Tasks are persisted in plan.md before Worker dispatch. Done goes to final verification and archival; Question, BLOCKED, invalid output and batch rotation preserve current. There is no separate activation or transfer.
+After durable coverage, invoke the initial Planner inside current. Save exact Question/Q&A; Done triggers final verification; BLOCKED preserves state.
 
 Validate the entire correlated native terminal against the Planner protocol. Require 1–4 complete new Tasks, valid ExecutionProfiles, current IDs and freshness; never truncate or retry invalid output. Longer legacy saved plans remain resumable.
 
@@ -315,7 +315,7 @@ action, validates assignment completeness and required references, then
 semantically selects relevant current Intent and Conditional Engineering.
 The Planner is read-only: it must not mutate project or Factory state, read
 execution policy, or inherit Root/other agent transcripts. Use native read-only
-permissions when available. Do not require active-only files in preparation.
+permissions when available. Preparation requires original request/baseline/provenance, but not a plan before Tasks.
 Root does not copy the protocol, full Intent tree or prior transcripts.
 A missing/unreadable Skill or invalid packet gives `BLOCKED` without planning.
 
