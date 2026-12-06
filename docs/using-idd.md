@@ -13,7 +13,7 @@ Projects may optionally keep durable implementation guardrails in
 `idd-project-init`. Direct implementation and Factory workers both apply it when
 present. `idd-engineering-change` remains the ordinary owner of explicit durable
 Rule add, modify, and remove operations; a new Factory entry may invoke that
-owner during preflight before `.idd/factory/current/request.md` exists. When existing documentation already states accepted
+owner during verified original Root Preparation before the first Task batch is accepted. When existing documentation already states accepted
 durable Engineering decisions, `idd-intent-import` can migrate those decisions
 alongside Product Intent without asking for the same decision again. Current
 code patterns are never promoted automatically.
@@ -324,9 +324,9 @@ If one delegated storage method triggers a Conditional Rule requiring
 secret protection, Planner must supply that Rule's ID *before* Worker
 chooses, or narrow the implementation. Worker cannot expand the packet
 and must report insufficient rule coverage. Missing product/policy
-requirements at request preflight stop before `preparation/` exists.
+requirements at request preflight stop before `current/` exists.
 A genuine question from a later initial Planner instead uses
-`preparation/question.md` and does not activate Factory. Uncertain
+`current/question.md` and leaves the run unfinished. Uncertain
 platform API facts can be investigated through a bounded research Task.
 
 ## Use Factory for Larger Work
@@ -337,26 +337,22 @@ Install optional `idd-factory`, then provide the complete task once:
 Use idd-factory-run to implement the task described in ./ui-audit.md.
 ```
 
-For a new end-to-end run, Factory first performs durable preflight: it may
-coordinate Product Intent preparation through the normal Intent workflows and
-explicit durable Engineering preparation through `idd-engineering-change`, then
-validates coverage before the first fresh Planner. That Planner may ask for
-clarification while Factory is inactive. Factory saves the unchanged base
-request, exact question and answers in `.idd/factory/preparation/` and, if
-authorized under the original requested scope, uses the normal durable owner
-before renewed validation and a fresh Planner. Only the first validated
-executable Task batch permits activation: `current/plan.md` and answers are
-prepared before `current/request.md`, written LAST. The original request,
-Git baseline and bounded provenance are saved before preflight owner writes.
-Planner remains read-only; Factory Worker alone may monotonically refine
-existing Intent owners without revising approved Product decisions or
-Engineering. Factory is not used for bootstrap or glossary maintenance.
+For a new end-to-end run, Factory performs read-only preflight and the Git
+baseline gate, then exclusively creates .idd/factory/current/. It persists
+the full unchanged request, immutable baseline and provenance before owner
+mutations. Engineering and Product owners prepare durable coverage; the
+fresh initial Planner may return Question, Done or Tasks. The exact
+question/answers stay in current with the plan and all remaining evidence.
+Only a validated Task batch starts Workers. Planner is read-only and Worker
+may only refine existing Product Intent monotonically.
 
-A normal run continues automatically. An interrupted preparation can resume
-between sessions using its saved base request and verbatim Q/A without
-inherited transcripts. New independent requests must not be silently mixed
-with pending preparation. After activation, Engineering mutation remains
-blocked until the run is completed or cancelled.
+Continue resumes the same run with saved request, Q/A and provenance, without
+inherited transcripts. Unrelated New cannot silently displace or resume it.
+Engineering changes are permitted only through the normal owner in verified
+original Root Preparation before acceptance of the first Task batch.
+On Done or Cancel, Factory archives the whole directory into results/;
+Restart archives the old run before creating a new current and changing
+Product Intent. No archive blocks independent New.
 
 Only after an unexpected interruption use:
 

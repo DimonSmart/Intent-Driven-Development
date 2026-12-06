@@ -115,4 +115,23 @@ public sealed class EngineeringGuardrailsContractTests(GenerationFixture fixture
 
 
 
+    [Fact]
+    public void EngineeringGate_OnlyAuthorizesOriginalRootPreparation()
+    {
+        var owner = Canonical("skills", "idd-engineering-change.md");
+        var reference = Canonical("methodology", "engineering-guardrails.md");
+        foreach (var contract in new[] { owner, reference })
+        {
+            Assert.Contains(".idd/factory/current/", contract);
+            Assert.Contains("verified Root invocation", contract);
+            Assert.Contains("before acceptance of the first Task batch", contract);
+            Assert.Contains("provenance/checkpoints", contract);
+            Assert.Contains("Engineering-changing replacement are forbidden", contract);
+            Assert.Contains("arbitrary bypass flag", contract);
+            Assert.DoesNotContain("current/request.md", contract);
+        }
+
+        var import = Canonical("skills", "idd-intent-import.md");
+        Assert.Contains("Root Preparation exception applies only to idd-engineering-change", import);
+    }
 }

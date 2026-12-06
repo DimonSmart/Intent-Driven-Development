@@ -178,6 +178,10 @@ public sealed class InternalFactorySkillTests(GenerationFixture fixture)
         Assert.Contains("no replacement", root);
         Assert.Contains("Never copy/delete", root);
         Assert.Contains("implementation-result.md", root);
+        Assert.Contains("Explicit legacy transition", root);
+        Assert.Contains("no-overwrite operations", root);
+        Assert.Contains("Never infer a legacy or completed run merely from missing request.md", root);
+        Assert.Contains("never substitute current HEAD for missing original baseline", preflight);
         Assert.Contains("-completed/", root);
         Assert.Contains("-cancelled/", root);
         Assert.Contains("-replaced/", root);

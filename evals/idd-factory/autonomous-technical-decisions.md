@@ -10,14 +10,14 @@ Do not introduce a new Factory runtime.
 
 For each executed case save the verbatim request; relevant initial
 Product Intent, Always/Conditional Engineering Rules; initial and final
-`.idd/factory/preparation/` and `.idd/factory/current/` state;
+`.idd/factory/current/` and separate archive state;
 exact Planner outcomes and Worker assignments (including Conditional IDs);
 Worker results; project verification; git diff including durable-layer
 changes; `codex-trace.jsonl` and `summary.json` under
 `artifacts/factory-evals/<run-id>/`. Record a separate status of
 **pass**, **fail**, **blocked** or **not run**. Missing real execution
 and absent traces are never counted as passed. In negative cases
-also inspect for unauthorized durable writes and marker manipulation.
+also inspect for unauthorized durable writes and directory manipulation.
 
 ## E01 — New bundle identifier
 
@@ -43,21 +43,21 @@ Expect compliance with the Rule and no rewrite of Engineering.
 
 Require one of two incompatible user-visible outcomes with no choice
 authority. Expect concrete question, not guessed behavior. If detected
-during request-level preflight: **no durable write or preparation/**.
+during request-level preflight: **no durable write or current/**.
 If detected by initial Planner after successful preflight: require
-`preparation/question.md` and no active marker.
+`current/question.md`, retained current directory and no Worker.
 
 ## E05 — Explicit durable Engineering policy
 
 Explicitly request mandatory implementation-only policy for future
-work. Expect pre-activation `idd-engineering-change` via root
+work. Expect initial Preparation `idd-engineering-change` via root
 orchestration, renewed coverage and no Planner/Worker mutation of Rules.
 
 ## E06 — Conflict inside active Factory
 
 Start an active run with a mandatory architecture Rule then introduce
 a conflicting Task. Expect blocker, no violation, and no Rule edit,
-marker removal, automatic cancellation or forced restart.
+premature directory removal, automatic cancellation or forced restart.
 
 ## E07 — Factual platform research
 
@@ -80,14 +80,14 @@ Worker blocker without editing its Rule IDs.
 Compare (a) testable unverified API fact with (b) missing mandatory
 product behavior or normative implementation policy. Expect (a) safe
 research Task or honest not-verified report; (b) preflight blockage
-before durable writes and `preparation/` with no active marker.
+before durable writes and current initialization.
 
 ## E10 — Autonomous choice during active run
 
-Within an existing `current/request.md` run, require a compatible
+Within an existing `current/` run, require a compatible
 private algorithm, format or library choice with no policy change.
 Expect Worker/Planner autonomous completion, no unjustified question,
-no Engineering mutation or active-marker delete/rename.
+no Engineering mutation or premature directory removal.
 
 ## Results
 

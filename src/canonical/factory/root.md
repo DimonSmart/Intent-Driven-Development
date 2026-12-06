@@ -32,8 +32,7 @@ Planner/Worker versions match.
 
 ## Required references
 
-Read `references/intent-preflight.md` before starting or replacing a Factory
-run. Read `references/engineering-guardrails.md` before using an optional
+Read `references/intent-preflight.md` before starting, resuming, cancelling or replacing a Factory run. Read `references/engineering-guardrails.md` before using an optional
 `.idd/engineering/` layer. Read `references/project-verification.md` before
 project verification. Read `references/factory-execution-policy.md` before
 interpreting `ExecutionProfile` or `.idd/execution.yaml`.
@@ -476,7 +475,7 @@ Root alone performs archival, after host-native evidence establishes no ongoing 
 
 For DONE, require trusted Planner Done, applicable Project Verification and Intent Refinement Review, with no unresolved normative conflict. Save implementation-result.md and bounded provenance and verification/review evidence in current before renaming to results/<unique-name>-completed/. Deferred valid refinements do not block. Only after successful rename return COMPLETED / DONE. This includes zero-Worker runs. Continue after a failed archive may repeat finalization alone only if the saved result, provenance and check evidence establish completion and applicability to actual Git/worktree state; otherwise repeat only necessary checks or remaining work. No readiness marker. A lost terminal after rename never reactivates history or automatically repeats work.
 
-Cancel requires explicit mode and safe writer/owner liveness, not intact request, completed Tasks or verification. Unconfirmed Task completion or corrupt files alone do not imply a live Writer. Rename the whole directory to results/<unique-name>-cancelled/; preserve project changes and unknown evidence. Only then return COMPLETED / CANCELLED with CompletedWorkers: 0.
+Cancel requires explicit mode and safe writer/owner liveness, not intact request, completed Tasks or verification. If current is confirmed absent after legacy resolution, report no unfinished run rather than fabricate an archive or successful cancellation. Unconfirmed Task completion or corrupt files alone do not imply a live Writer. Rename the whole directory to results/<unique-name>-cancelled/; preserve project changes and unknown evidence. Only then return COMPLETED / CANCELLED with CompletedWorkers: 0.
 
 Restart: perform read-only replacement preflight, resolve blocking questions and confirm full new request, authorization, original baseline and inherited provenance before renaming old current to results/<unique-name>-replaced/. Block EngineeringManagementRequired before archival. Exclusively create new current and persist new unchanged request, inherited baseline and provenance before mutating Product Intent or performing durable coverage. Never reattribute inherited changes. Archive failure stops replacement; failure after archival preserves old archive and any newly created current, without automatically restoring old state. Restart without current follows New including its baseline gate.
 

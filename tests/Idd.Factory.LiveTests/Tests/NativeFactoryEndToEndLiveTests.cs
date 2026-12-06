@@ -302,9 +302,10 @@ public sealed partial class NativeFactoryEndToEndLiveTests
             var firstArchive = Assert.Single(Directory.GetDirectories(resultsDirectory, "*-completed"));
             var firstRequest = await File.ReadAllTextAsync(Path.Combine(firstArchive, "request.md"));
             Assert.True(File.Exists(Path.Combine(firstArchive, "implementation-result.md")));
-            await RunAsync("git", ["check-ignore", "--", Path.Combine(".idd", "factory", "current", "request.md"),
+            var ignored = await RunAsync("git", ["check-ignore", "--", Path.Combine(".idd", "factory", "current", "request.md"),
                 Path.Combine(".idd", "factory", "results", Path.GetFileName(firstArchive), "request.md")],
                 workspace, null, null, artifactRoot, "14-factory-ignore");
+            Assert.Equal(2, ignored.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length);
 
             if (!verificationRecovery)
             {
@@ -331,6 +332,7 @@ public sealed partial class NativeFactoryEndToEndLiveTests
                 Assert.Equal(firstRequest, await File.ReadAllTextAsync(Path.Combine(firstArchive, "request.md")));
                 Assert.Contains(secondRequest, await File.ReadAllTextAsync(Path.Combine(secondArchive, "request.md")));
                 Assert.True(File.Exists(Path.Combine(secondArchive, "implementation-result.md")));
+                Assert.False(File.Exists(Path.Combine(workspace, ".idd", "factory", "current")));
             }
         }
         catch (Exception ex)
