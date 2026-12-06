@@ -23,18 +23,7 @@ preflight probe, alternate shell backend, polling or custom runtime is required.
 
 Resolve positive integer `max_workers_per_batch` once (default **8**).
 Reject invalid, conflicting, fractional or non-positive overrides; never
-persist it. Choose only New / Continue / Answer / Cancel / Restart from
-canonical `current/request.md`, `preparation/request.md` and any saved
-question. A directory or plan without `current/request.md` is not active.
-An existing question precedes an inferred new request. When active state or
-recoverable preparation exists, an unrelated New request must elicit an
-explicit choice: Continue the current work (optionally to the next complete
-plan checkpoint), Restart or Cancel. Do not displace state, silently resume
-old work, or spawn a Root for that unrelated New request. An explicit Restart
-authorizes replacement under the normal Root preflight/Engineering guards.
-Supply complete verbatim New/Restart requests including attachment text,
-exact unchanged saved request paths for continuation and exact Q&A.
-Root alone decides semantic Preflight, authorization and recovery.
+persist it. Choose only New / Continue / Answer / Cancel / Restart. Inspect the existence and type of .idd/factory/current/; missing request or plan does not mean free. Access errors or non-directory paths block. An unresolved legacy preparation/ requires explicit Root-led transition, not New. Existing saved question precedes an inferred new request. For unrelated New with current, ask Continue, Restart or Cancel; do not silently dispatch a different mode. Explicit Continue/Cancel/Restart is passed unchanged, including recovery. Supply the complete verbatim New/Restart request including attachments, saved request path and exact Q/A as applicable. Root alone decides semantic Preflight, authorization and recovery.
 
 ## Sequential batch dispatch
 
@@ -93,7 +82,7 @@ invocation ended and consult available native child/receiver status for a
 surviving active Writer. A pending checkpoint, missing trusted terminal or
 aborted transcript by itself is NOT evidence that a Writer is still running.
 When the host's ended-turn lifecycle and available native evidence show no
-active managed Writer, dispatch one fresh Root in Continue mode: Root must
+active managed Writer, dispatch one fresh Root in the explicitly selected Continue, Restart or Cancel mode: Root must
 reconcile the saved Task and Git changes before any new Writer. Do not make
 manual OS-process inspection a default prerequisite for such recovery.
 
@@ -115,12 +104,12 @@ Require exactly one each of these separate **plain-text** final fields:
 The local count can exceed the target. Accept `CONTINUE / BATCH_LIMIT`
 only from a correlated, trustworthy successful native Root terminal with
 `CompletedWorkers >= max_workers_per_batch > 0`, the exact terminal fields
-and an existing active `.idd/factory/current/request.md` marker.
+and an existing `.idd/factory/current/` directory.
 Root is responsible for verifying its own Worker terminals, closing pending
 checkpoints and confirming the entire Planner plan is complete before it
 returns CONTINUE. Supervisor neither reads `plan.md`, `completed.md` or
 `provenance.md` for this decision, nor reinterprets Worker results.
-Malformed fields, an absent active marker or uncertain/aborted native Root
+Malformed fields, an absent current directory or uncertain/aborted native Root
 completion BLOCK rotation; Root's text alone is never a native terminal.
 No separate proof of OS process-tree termination is required.
 
@@ -132,13 +121,12 @@ the next Root may receive `# Done` and finalize.
 `COMPLETED / DONE` is Root's attestation that Planner returned genuine
 `# Done`, Project Verification passed and Intent Refinement Review finished.
 `COMPLETED / CANCELLED` is Root's attestation of explicit Cancel, no known
-ongoing Factory/owner operation and safe temporary-state cleanup, **not**
+ongoing Factory/owner operation and successful whole-directory archival, **not**
 implementation completion. Reject CANCELLED from another entry mode.
-Supervisor does not rerun or independently certify Root's inner work.
+Reject either COMPLETED reason if current still exists or absence cannot be verified. Supervisor does not rerun or independently certify Root's inner work.
 
 `NEEDS_INPUT` returns the exact question. If `QuestionFile` is present,
-allow only an existing `.idd/factory/preparation/question.md` or
-`.idd/factory/current/question.md`, and read/relay it exactly. A
+allow only an existing `.idd/factory/current/question.md`, and read/relay it exactly. A
 request-level question before preparation uses the actual diagnostic text,
 not an invented saved file.
 
@@ -165,8 +153,7 @@ starts a later invocation.
 
 ## Scope and integrity
 
-Supervisor owns **no** edits to `.idd/factory/preparation/`,
-`.idd/factory/current/`, `.idd/intent/` or `.idd/engineering/`. Root
+Supervisor owns **no** edits to `.idd/factory/`, `.idd/intent/` or `.idd/engineering/`. Root
 retains all existing owner order, Git baseline, recovery, Planner, Worker,
 ExecutionProfile, checkpoint, final verification and review semantics.
 The project worktree remains shared, but work is strictly sequential.

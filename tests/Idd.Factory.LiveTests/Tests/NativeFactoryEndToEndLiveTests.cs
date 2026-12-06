@@ -249,6 +249,7 @@ public sealed partial class NativeFactoryEndToEndLiveTests
                 Assert.Equal(initialCatalog, await File.ReadAllTextAsync(Path.Combine(workspace, "src", "MiniCatalog", "Catalog.cs")));
                 Assert.False(File.Exists(Path.Combine(workspace, "src", "MiniCatalog", "ProductCode.cs")));
                 Assert.Contains(factoryReport.Agents, agent => agent.Role == "planner");
+                Assert.True(Directory.Exists(Path.Combine(workspace, ".idd", "factory", "current")));
                 Assert.True(factoryReport.FactoryProjectState.CurrentRequestPresent);
                 Assert.True(factoryReport.FactoryProjectState.CurrentPlanPresent);
                 return;
@@ -284,6 +285,7 @@ public sealed partial class NativeFactoryEndToEndLiveTests
                 Assert.Contains(Directory.EnumerateFiles(archives, "verification-failure.md", SearchOption.AllDirectories),
                     path => new FileInfo(path).Length > 0);
             }
+            Assert.False(Directory.Exists(Path.Combine(workspace, ".idd", "factory", "current")));
             Assert.False(factoryReport.FactoryProjectState.CurrentRequestPresent);
             Assert.All(factoryReport.Tasks, task => Assert.Equal("completed", task.Status));
 
