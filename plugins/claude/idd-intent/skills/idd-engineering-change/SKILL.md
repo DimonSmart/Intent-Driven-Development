@@ -29,9 +29,8 @@ Do not generate a general-purpose validator program or temporary `.ps1`, `.py`, 
 
 ## Phase 1 — safety gate
 
-Before reading or planning a mutation, check `.idd/factory/current/request.md`.
-
-If it exists, return `blocked` and mutate nothing. A directory without `request.md`, or legacy `state.json` alone, is not an active run. Do not patch `plan.md`, rewrite `TaskRelatedEngineering`, restart Factory, or re-plan automatically.
+Before mutation, check `.idd/factory/current/`. If present, block except for a verified Root invocation of normal idd-engineering-change during this run's authorized original Preparation, including exact initial Planner Q/A before acceptance of the first Task batch. Root must establish this authority from original request, exact Q/A and existing provenance/checkpoints. External invocations, Worker, later Planner questions and Engineering-changing replacement are forbidden. Missing plan or request, an arbitrary bypass flag, access error, non-directory or unresolved legacy preparation never grants authority. If evidence is insufficient, return blocked. Preserve normal owner planning and mechanical validation.
+Do not patch plan.md, rewrite TaskRelatedEngineering or automatically restart/replan.
 
 ## Phase 2 — read current Engineering state
 

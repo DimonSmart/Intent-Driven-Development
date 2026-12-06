@@ -141,7 +141,7 @@ capacity, lazy packaged bootstrap, legacy allocator migration, and INDEX
 projection. Never bootstrap an absent layer for a no-op, review-only, or
 Product-Intent-only import; never bootstrap over a partial layer.
 
-If `.idd/factory/current/request.md` exists, **do not mutate Engineering**.
+If `.idd/factory/current/` exists, access/type is uncertain, or legacy preparation remains unresolved, **do not mutate Engineering**. The Root Preparation exception applies only to idd-engineering-change.
 Do not change Factory state, plan, or `TaskRelatedEngineering`, and do not
 restart/replan Factory. Independent safe Intent may still be imported; report
 the Engineering portion as blocked and the result as partial.

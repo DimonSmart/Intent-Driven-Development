@@ -3,7 +3,7 @@
 Intent Preflight remains the Product-specific semantic analysis used by the
 Factory entry workflow. For a new Factory run, the entry workflow wraps it in a
 broader durable preflight that may also coordinate explicit Engineering
-management before active Factory state exists.
+management during authorized initial Preparation.
 
 The internal Factory Root, never the public Supervisor, owns Factory Preflight
 and coordinates its authorized durable owners. Factory preflight is not a
@@ -29,69 +29,11 @@ handoff, durable coverage validation, and eventual
 
 ## Modes
 
-New:
-- no active run or recoverable preparation may be silently displaced;
-  if one exists, ask explicitly whether to Continue, Restart or Cancel;
-- run durable preflight on the materialized current request;
-- save recoverable preparation BEFORE mutating preflight; activate only
-  after verified coverage and a valid initial Planner Task batch.
+New requires absent current and resolved legacy state; do not replace or resume implicitly. Follow New-run ordering below.
 
-Replacement:
-- resolve one complete self-contained replacement request first;
-- leave the existing active Factory state untouched during preflight;
-- if Engineering management is required, block the replacement in this
-  iteration before any durable write;
-- otherwise keep existing replacement Product Intent semantics and replace
-  temporary state only after successful preflight and coverage validation.
+Continue reconciles current's original request, Q/A, baseline, provenance and actual Git without New's cleanliness gate. Missing mandatory data blocks or requires explicit recovery decision. With current absent, report no unfinished run; never reactivate history or start New implicitly. Answer requires exact current/question.md, binds verbatim Q/A to original request and records it before any new Planner. A pre-initialization question instead requires the complete clarified request.
 
-Continue:
-- active `current/request.md`: do not repeat initial preflight;
-- absent marker with valid `preparation/request.md`: resume preparation from
-  exact saved context and outstanding question, without inherited transcript.
-  Never silently merge a different new request into that preparation.
-
-A legacy `.idd/factory/current/state.json` is not an active state-machine
-contract. Do not interpret or migrate it. The active simplified-run marker is
-`.idd/factory/current/request.md`.
-
-The public Supervisor selects New, Continue, Answer, Restart or Cancel
-as a transport mode; **Root** applies the semantic modes above:
-
-- `New` maps to New only if neither active state nor unresolved preparation
-  exists. Otherwise explain unfinished work and explicitly ask whether to
-  Continue (possibly to a normal plan checkpoint), Restart or Cancel. Never
-  silently merge requests or turn unrelated New into replacement.
-- `Continue` maps to Continue, including trusted interrupted Preflight.
-- `Answer` maps to Continue with the exact saved
-  `preparation/question.md` or `current/question.md`. Root must bind the
-  verbatim answer to that question and the unchanged base request, record Q/A
-  before a new Planner, and revalidate authorized owner decisions and coverage
-  when the answer affects them. No saved question means no inferred Q/A:
-  a request-level blocker that wrote no preparation requires a complete
-  request with its clarification on a new invocation.
-- `Restart` is an explicit replacement, not a synonym for Continue. With an
-  active marker, apply Replacement and retain the old active state until
-  authorized replacement Preflight/coverage succeeds. With recoverable
-  preparation but no marker, first reconcile the saved request, immutable
-  baseline, provenance, pending owner actions and actual repository changes.
-  Require no known ongoing host operation or unresolved owner action. Only
-  when the old preparation's
-  outcome is unambiguous AND discard is explicitly authorized may Root discard
-  temporary preparation and apply the existing replacement contract. When
-  evidence is ambiguous, preserve it and return NEEDS_INPUT with a concrete
-  decision question; never silently merge requests, blindly replay owners or
-  reinterpret a partial activation as an active run. With neither,
-  apply New and its cleanliness/baseline gate.
-- `Cancel` is Root-owned temporary-state cleanup, **not** an alternative
-  Engineering/Product mutation path or a new Preflight. Before removing the
-  only recovery evidence, no known ongoing host operation or unresolved owner actions must be
-  established; uncertainty blocks destructive cleanup. The host owns
-  descendant/OS process cleanup, not Factory. Cancel never
-  rolls back Product Intent, Engineering or implementation changes. A fully
-  successful Cancel returns COMPLETED/CANCELLED, without `# Done` or final
-  implementation verification. If a user decision is required, preserve
-  evidence and return NEEDS_INPUT with the precise question; otherwise an
-  unrecoverable safety/protocol blocker returns BLOCKED.
+Explicit Restart and Cancel follow Root's Run finalization and archival contract, including writer safety, immutable inherited baseline, read-only replacement checks before archival and no Engineering-changing replacement. Preserve selected mode on interruption recovery. Cancel never undoes project changes or requires proof of completed work.
 
 Root automatically reconciles only outcomes established unambiguously by
 saved provenance, Git/repository reality and trusted normal terminal results.
@@ -111,7 +53,7 @@ preserve verified completed Tasks and all partial edits, and replan or finish
 only uncompleted work. Never mark an interrupted Worker successful based on
 its file changes or a stopped host turn. When multiple plausible outcomes
 would require different mutations, do not guess, retry or delete evidence:
-save an exact question in the existing preparation/current `question.md`
+save an exact question in the existing current/question.md
 when applicable and return NEEDS_INPUT. Do not introduce a new lifecycle
 status, state file or retry counter.
 
@@ -208,8 +150,8 @@ Handle its result exactly:
 ```text
 success   -> durable Engineering prepared; continue
 no-op     -> durable Engineering already satisfied; continue
-ambiguous -> stop before active Factory state
-blocked   -> stop before active Factory state
+ambiguous -> preserve current and stop
+blocked   -> preserve current and stop
 ```
 
 Do not introduce a Factory-level `EngineeringAlreadyCovered`. If an explicit
@@ -226,7 +168,7 @@ EngineeringDecisionMissing does not mean "an implementation approach is
 still unchosen", regardless of how long it would last.
 
 This genuine request-level blocker stops before all durable writes including
-`.idd/factory/preparation/`; ask a minimum substantive policy question or
+`.idd/factory/current/`; ask a minimum substantive policy question or
 return a precise blocker. This is NOT an initial Planner `# Question`,
 which can arise only after successful request-level preflight. Do not create
 a new preflight question storage mechanism.
@@ -266,7 +208,7 @@ determined directly from the complete request and requested scope, including:
 - obviously malformed request-local source required to make the request
   complete;
 - Engineering-changing replacement while
-  `.idd/factory/current/request.md` exists.
+  `.idd/factory/current/` exists.
 
 A request-level blocker means:
 
@@ -289,30 +231,9 @@ checks Planner/Worker Skill paths and native spawn readiness under its own
 protocol. These checks are prerequisites to (not substitutes for) the
 following normative phases.
 
-```text
-1. materialize complete logical request
-2. resolve scope and non-mutating Product / Engineering classifications
-3. detect request-level blockers before any write or preparation
-4. for a new independent run: require clean managed IDD and valid Git HEAD
-5. persist complete preparation/request.md, baseline.md, provenance.md
-6. checkpoint BEFORE mutating Engineering owner workflow; execute if required
-7. success/no-op: record result; blocked/ambiguous/crashed: preserve preparation
-8. checkpoint and execute authorized Product Intent owner workflows
-9. validate durable coverage of full request and exact saved Q/A
-10. record verified effective preflight contract boundary
-11. invoke fresh initial Planner while current/request.md is absent
-12. Question -> save exact Q/A and checkpoint newly authorized owner changes
-    Done -> final verification with no activation
-    Tasks -> verify full batch and transfer plan, answers, baseline, provenance
-    BLOCKED/invalid output -> preserve preparation; no activation or automatic retry
-13. create current/request.md LAST; then sequential Workers
-```
+For New, first perform read-only request/scope, host and managed Git baseline checks. Exclusively create current (use a single directory-create primitive that fails if the destination exists, not check-then-create with exist-ok). Save complete unchanged request, immutable original baseline and bounded provenance before any owner or implementation mutation. Preserve partial initialization and never substitute current HEAD for missing original baseline. Run Engineering then Product owner workflows, verify durable coverage, and invoke the initial Planner inside current. Save exact Q/A and renew authorized coverage as needed; valid Tasks are persisted in plan.md before Worker dispatch. Done goes to final verification and archival; Question, BLOCKED, invalid output and batch rotation preserve current. There is no separate activation or transfer.
 
-Engineering still precedes Product because Engineering ownership is decided by
-its existing owner. This is not a transaction: a failed or partially applied
-owner after preparation exists retains recovery context and prior writes but
-does not activate Factory. Before the first write, request-level blockers
-must leave no preparation or durable mutations.
+Engineering precedes Product. Failed owner mutations retain recovery context; no rollback. Root must preserve evidence of first accepted Task batch in existing provenance before dispatch, so a missing/empty plan cannot grant initial Preparation authority. Use the same exact saved question and chronological Q/A throughout.
 
 ## Original Git baseline and preflight provenance
 
@@ -329,10 +250,10 @@ quoted argument in shells such as PowerShell) and check again immediately
 before mutating if managed state could have changed. An invocation/shell
 parsing failure is not evidence of an absent commit.
 
-Save the original complete request and `preparation/baseline.md` (immutable
+Save the original complete request and `current/baseline.md` (immutable
 full HEAD SHA, sanitized Git repository identity, managed-document cleanliness
 checkpoint, no secrets/one-off path as sole identity), and bounded
-`preparation/provenance.md` **before any mutating owner**. Checkpoint each
+`current/provenance.md` **before any mutating owner**. Checkpoint each
 preflight/Worker action with pending before-state then after-state,
 owner/phase, affected IDD paths, original/current SHA, needed hashes/hunks,
 result and exact user request/Q/A authorizing normative owner decisions.
@@ -356,9 +277,7 @@ action with concrete diagnosis. Never auto-rollback. Legacy pre-baseline
 runs may continue conservatively without newly granted Worker Intent edits;
 missing baseline for a known-new run is corruption. If original Git objects
 are unavailable, report and block autonomous refinements rather than
-fabricating a replacement SHA. Validate orphaned partial activation plan,
-baseline, provenance and answers before writing the sole active marker
-`current/request.md` last. A nonterminal native wait timeout does not imply a child writer ended
+fabricating a replacement SHA. Validate partial initialization and reconcile saved evidence; never recreate a missing baseline from current HEAD. A nonterminal native wait timeout does not imply a child writer ended
 or failed: re-arm a long native wait for the same running child without
 interrupting it or creating a new Writer. On actual host failure or explicit
 interruption, end THIS invocation without replacement work. On later explicit
@@ -371,7 +290,7 @@ unresolved host liveness, never solely on an unconfirmed Task result.
 
 ## Durable coverage validation
 
-After durable preparation and before active Factory state, validate against the
+After durable preparation and before implementation, validate against the
 complete logical request.
 
 Check at least:
@@ -398,14 +317,7 @@ semantic equivalence.
 
 ## Request identity
 
-The preparation request, original Git baseline and bounded provenance must
-exist **before** any mutating preflight. Only after successful coverage may
-the first Planner start.
-Only after a validated executable Task batch may it write
-`.idd/factory/current/request.md`, LAST, after preparing `current/plan.md`
-and necessary exact Q/A. The active marker contains the original complete
-self-contained implementation base request, not its answers, a route result,
-a plan, a preflight report or a rewrite.
+The full unchanged request, original baseline and provenance are persisted in current before owner mutations. First Planner requires verified durable coverage. The directory, not request.md or plan.md, establishes unfinished state.
 
 ## Preparation questions and renewed coverage
 
@@ -414,14 +326,12 @@ normal `# Task`, `# Question`, and `# Done` outcomes and a distinct
 diagnostic `BLOCKED` failure form (`BLOCKED` followed by one nonempty
 `Reason:` line). A valid Planner `BLOCKED`, malformed output or
 unconfirmed native child terminal result stops Root with a precise existing
-`Status: BLOCKED` diagnostic, preserving preparation, without creating a
-question, plan or active marker or automatically retrying. Only a genuine
-`# Question` can initiate saved Q/A. A valid single Question before
-activation remains in `preparation/question.md`; record exact
-chronological Q/A in `preparation/answers.md`. Classify the whole base request
+`Status: BLOCKED` diagnostic, preserving current, without inventing a question or plan or automatically retrying. Only a genuine
+`# Question` can initiate saved Q/A. A valid single Question before first accepted Task batch remains in `current/question.md`; record exact
+chronological Q/A in `current/answers.md`. Classify the whole base request
 plus every applicable clarification, not the last answer alone. Before any new
 durable mutation, repeat request-level blocker checks, including conflicts and
-the original requested scope. Answers do not implicitly relax `intent-preserving`
+the original requested scope. The pre-initialization no-write rule does not remove current on a later answer blocker. Answers do not implicitly relax `intent-preserving`
 or other explicit restrictions.
 
 An implementation-local answer does not create a Rule. Authorized Engineering
@@ -430,7 +340,7 @@ relevant exact Q/A and the latest exact question. Authorized product changes
 go to normal Intent owners. Both types may apply to the same answer; Engineering
 must complete before Product Intent mutation. Handle `success`/`no-op` by
 renewed coverage validation; `ambiguous`/`blocked` stop and preserve
-preparation, without activation. Completed durable writes are not rolled back.
+current. Completed durable writes are not rolled back.
 
 Coverage considers the original base request, applicable exact clarifications,
 current durable knowledge, safety, non-goals, structural Engineering validity
@@ -439,43 +349,13 @@ planning invalidates stale Tasks and requires fresh planning. Invalid Planner
 output is a protocol diagnostic, not an executable batch. Questions may repeat
 only after meaningful new user input or repository change; no blind retries.
 
-`# Done` before activation uses existing `final` project verification.
-Success cleans preparation without creating a marker. Failure records a bounded
-`preparation/verification-failure.md` for a fresh Planner; unresolved
-confirmation, `Not verified`, or an unchanged repeated failure cannot be
-declared success. Preserve preparation for resumable blockers; explicitly
-cancelled preparation may be removed without undoing durable writes.
+`# Done` before the first Worker follows the same final verification, review and archival as any other Done. Store bounded failure in current/verification-failure.md; unverified or unchanged repeated failure blocks.
 
 ## Replacement semantics
 
-A normal continuation does not repeat preflight.
+Follow Root's Run finalization and archival contract. Reconcile inherited provenance and baseline, complete read-only replacement preflight and resolve blocking questions before archiving old current. EngineeringManagementRequired blocks replacement before archival or mutations. Only after archival and exclusive new current initialization may authorized Product mutations and durable coverage proceed. Never restore the old run automatically.
 
-For a valid active-run replacement without Engineering mutation, retain the
-original baseline and account for inherited dirty/unknown changes; no new-run
-cleanliness gate or reattribution applies. If provenance cannot safely restore
-the effective contract, preserve the old active run and stop. A missing active
-marker is not replacement. Keep the existing replacement Product Intent flow:
-
-```text
-complete replacement request
--> replacement Product preflight
--> durable coverage validation
--> only after success replace temporary Factory state
-```
-
-Do not remove/archive the old active state before successful replacement
-preflight.
-
-If the active replacement request is `EngineeringManagementRequired`, return a
-blocking diagnostic before all durable writes. The active-run guard in
-`idd-engineering-change` remains authoritative. Do not bypass it, auto-cancel
-the run, temporarily archive/unarchive state, or invent suspended/pending
-replacement lifecycle state.
-
-The diagnostic should explain that the current run must be completed or
-cancelled, then the complete replacement request started as a new Factory run.
-
-## Planner questions after active state exists
+## Planner questions after first accepted Task batch
 
 A later fresh planner may return one `# Question` only when no next
 implementation task should run before a user decision.
@@ -487,7 +367,7 @@ When the user answers:
 2. if it is an ordinary implementation decision, change no durable knowledge,
    append the exact Q/A, and start a fresh planner;
 3. if it introduces a new durable Engineering decision, do not call
-   `idd-engineering-change` while the active `request.md` exists. Keep
+   `idd-engineering-change` after the first Task batch has been accepted. Keep
    Factory paused and require completion/cancellation followed by a new complete
    request that includes the original request and the Engineering decision.
 
@@ -496,8 +376,7 @@ decision into a worker task, or auto-cancel/restart Factory.
 
 ## Boundary
 
-Factory entry preflight coordinates durable preparation only before active
-Factory state exists.
+Factory entry preflight coordinates durable preparation inside current, before the first Task batch is accepted.
 
 Product Intent workflows own Product Intent mutations.
 `idd-engineering-change` owns ordinary Engineering Rule mutations.

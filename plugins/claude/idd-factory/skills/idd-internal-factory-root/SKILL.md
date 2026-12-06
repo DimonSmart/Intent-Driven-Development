@@ -27,10 +27,8 @@ Factory version. **Before any project mutation**, require:
 - absolute shared repository path and explicit mode (New, Continue, Answer,
   Cancel or Restart);
 - positive `batch_ordinal` and `max_workers_per_batch` from Supervisor;
-- complete unchanged New/Restart request including attachments, exact persisted
-  request path on Continue, or applicable exact Q&A/recovery context;
-- repository/Skill access, authorized Preflight or verified phase-specific
-  baseline/provenance.
+- complete unchanged New/Restart request including attachments; on Continue or Answer, the exact saved request path and applicable Q/A or explicit recovery context;
+- repository/Skill access and host-native Writer/owner safety. Before Product/Engineering/implementation mutation require authorized Preflight or verified phase-specific baseline/provenance. Cancel and explicit legacy resolution require safety, not a readable request, valid baseline or completed checkpoint.
 
 If missing, ambiguous or contradictory, return `Status: BLOCKED`,
 `CompletedWorkers: 0` and a concise reason. Never infer request identity
@@ -41,8 +39,7 @@ Planner/Worker versions match.
 
 ## Required references
 
-Read `references/intent-preflight.md` before starting or replacing a Factory
-run. Read `references/engineering-guardrails.md` before using an optional
+Read `references/intent-preflight.md` before starting, resuming, cancelling or replacing a Factory run. Read `references/engineering-guardrails.md` before using an optional
 `.idd/engineering/` layer. Read `references/project-verification.md` before
 project verification. Read `references/factory-execution-policy.md` before
 interpreting `ExecutionProfile` or `.idd/execution.yaml`.
@@ -97,78 +94,43 @@ the host still owns exceptional descendant/OS-process cleanup.
 
 `references/intent-preflight.md` is the sole normative contract for request
 identity, modes, scope, owner actions, Git baseline/provenance, recovery,
-questions, activation and replacement. Read it in full. Root alone owns
+questions, initialization and replacement. Read it in full. Root alone owns
 Preflight; Supervisor only dispatches.
 
-For New, detect request-level blockers before writes, store preparation before
-Engineering then Product owner mutations, verify durable coverage and run the
-first Planner while inactive. Only validated Tasks activate Factory by writing
-`current/request.md` LAST. Question, Done, BLOCKED or invalid output never
-activates. For other modes use the reference's distinct reconciliation and
-authorization rules; never replay uncertain changes, reset baseline,
-apply New-run cleanliness gates to Continue or undo durable changes.
+For New, first perform read-only request/scope, host and managed Git baseline checks. Route-only and intent-only retain their no-Factory scope. Recheck current and legacy paths at Root entry, even if Supervisor already checked. Exclusively create current (use a single directory-create primitive that fails if the destination exists, not check-then-create with exist-ok). Save complete unchanged request, immutable original baseline and bounded provenance before any owner or implementation mutation. Preserve partial initialization and never substitute current HEAD for missing original baseline. Run Engineering then Product owner workflows, verify durable coverage, and invoke the initial Planner inside current. Save exact Q/A and renew authorized coverage as needed; valid Tasks are persisted in plan.md before Worker dispatch. Done goes to final verification and archival; Question, BLOCKED, invalid output and batch rotation preserve current. There is no separate activation or transfer.
 
-## Minimal temporary state
+## Temporary state
 
-The presence of `.idd/factory/current/` alone is not active state.
-Only `.idd/factory/current/request.md` is the authoritative active-run
-marker. One pending preparation per working tree is sufficient:
+The sole unfinished-run predicate is the existence of `.idd/factory/current/` in this worktree, including initial Preparation. An empty, incomplete or corrupt directory blocks New; an access error, symlink or non-directory at that path also blocks. Check actual filesystem errors, not a boolean existence probe that hides errors. Request and plan presence are diagnostics, not lifecycle markers. History never activates a run.
 
 ```text
-.idd/factory/preparation/
-    request.md               # full materialized base request
-    baseline.md              # immutable original commit and repository identity
-    provenance.md            # bounded owner/Worker attribution checkpoints
-    answers.md               # chronological exact question/answer pairs, optional
-    question.md              # outstanding exact question, optional
-    verification-failure.md  # bounded final-check diagnostic, optional
-
 .idd/factory/current/
-    plan.md                  # validated remaining Task batch
-    baseline.md              # unchanged original baseline
-    provenance.md            # preflight, Worker and unknown-change boundaries
-    answers.md               # exact answers transferred from preparation, optional
-    request.md               # active marker, written LAST
-    completed.md             # active-run summaries, as needed
-    question.md              # active-run question, optional
-    verification-failure.md  # active-run failure, optional
+    request.md
+    baseline.md
+    provenance.md
+    answers.md
+    question.md
+    plan.md
+    completed.md
+    verification-failure.md
+    implementation-result.md
+.idd/factory/results/<unique-name>-completed/
+.idd/factory/results/<unique-name>-cancelled/
+.idd/factory/results/<unique-name>-replaced/
 ```
 
-A baseline commit is not a snapshot of the entire working tree: pre-existing
-dirty code/tests are allowed and must not be attributed to Factory. Temporary
-baseline and provenance are diagnostic, not normative or new active markers.
+All retained run material, including deferred review and nested diagnostics, belongs inside current until archival. Files are created as needed. Ensure the existing packaged .idd/factory/.gitignore or an equivalent project ignore covers current and results before saving run files; never track run data. Project Intent, Engineering and execution/verification policies remain outside. No additional active marker, status file, runtime or cleanup policy. Git remains authoritative for implementation; completed summaries alone do not prove success.
 
-The repository is the authoritative implementation reality. `plan.md`
-contains only the remaining implementation/research tasks. `completed.md`
-contains bounded semantic summaries, not proof of completed code. Exact Q/A
-are kept separately from the unchanged base request. The preparation directory
-is ignored by Git through the existing `.idd/factory` rule.
-
-`.idd/execution.yaml`, when present, is deliberately outside
-`.idd/factory/current/`. It is project-owned execution policy that survives
-Factory runs, not temporary Factory state or workflow/runtime configuration.
-
-Do not introduce retry counters, process IDs, new lifecycle statuses or a
-universal Git log. Only bounded path/hash/hunk provenance needed for recovery
-and review is permitted; Git remains the sole normative history.
-
-If a legacy `.idd/factory/current/state.json` exists, do not deserialize,
-migrate, or continue its old state machine. Preserve product changes. An
-explicit restart may reuse a valid self-contained legacy `request.md` as the
-replacement request and may archive the old directory for diagnostics.
+Use the existing host-native Writer safety protocol; a pending run is not proof of a live Writer.
 
 ## User-level operations
 
 Follow `references/intent-preflight.md`:
 
-- **New:** prepare durable knowledge and activate only a validated Task batch.
-- **Continue:** reconcile saved request, exact Q&A, Git and provenance.
-- **Answer:** require a saved question, append exact Q&A, then replan.
-- **Cancel:** require no known ongoing Factory operation or uncertain owner action;
-  return `COMPLETED / CANCELLED` only after safe cleanup, preserving uncertain
-  evidence and without undoing changes or claiming implementation completion.
-- **Restart:** reconcile state BEFORE replacing it; preserve the active run
-  until authorized replacement preparation succeeds.
+- **New:** use exclusive initialization and durable preparation.
+- **Continue:** reconcile saved request, Q/A, Git and provenance, including incomplete initialization and finalization. With verified absent current, report no unfinished run; do not reconstruct it from results or start New.
+- **Answer:** bind the exact saved question and append exact Q/A before replanning.
+- **Cancel/Restart:** apply the archival and replacement contract below.
 
 Automatically reconcile only unambiguous outcomes. Genuine user-owned
 ambiguity returns NEEDS_INPUT; a specifically unresolved live Writer returns
@@ -191,27 +153,15 @@ Dirty unrelated code alone is not a blocker.
 
 Persist bounded pending provenance before each mutating owner/Worker;
 record authorized before/after evidence only after trusted completion.
-`external-unknown` or partial activation preserves recovery evidence:
+`external-unknown` or partial initialization preserves recovery evidence:
 never blindly replay an owner, reset a baseline, undo changes, or infer
-an active run without `current/request.md`.
+completion from missing or incomplete files.
 
-## Preparation planner and activation — Root operations
+## Initial Planner
 
-After approved durable coverage and saved preparation, spawn fresh read-only
-Planner with full request, exact Q&A, repository, phase and verified
-baseline/provenance. Validate the **entire correlated terminal result**:
+After durable coverage, invoke the initial Planner inside current. Save exact Question/Q&A; Done triggers final verification; BLOCKED preserves state. Before accepting the first Task batch, record its acceptance in the existing bounded provenance checkpoint together with the validated plan evidence. This is authorization history, not a new lifecycle marker. Recover it conservatively after interruption; missing plan alone never reopens initial Engineering authority.
 
-- `# Question`: save exact question and await answer. Renew authorized
-  owner changes and coverage, then run a fresh Planner.
-- `# Done`: final verification while inactive, with bounded failure evidence
-  and replanning if needed. Root never repairs directly.
-- `# Task`: require 1–4 complete new Tasks, one valid ExecutionProfile each,
-  current Intent/Conditional Engineering IDs and freshness. Do not truncate
-  or auto-retry invalid plans. Longer saved legacy plans remain resumable.
-- `BLOCKED`, malformed or untrusted result: retain preparation, no activation.
-
-For Tasks, transfer plan, Q&A, baseline and provenance before writing
-`current/request.md` LAST. Reconcile partial activation conservatively.
+Validate the entire correlated native terminal against the Planner protocol. Require 1–4 complete new Tasks, valid ExecutionProfiles, current IDs and freshness; never truncate or retry invalid output. Longer legacy saved plans remain resumable.
 
 ## Per-Root worker checkpoint target and safe plan boundary
 
@@ -295,18 +245,16 @@ CompletedWorkers may exceed the target for ANY terminal status when
 supported by actual confirmed Worker checkpoints in this Root.
 CONTINUE is legal ONLY after full **plan-boundary** checkpoint with
 `CompletedWorkers >= max_workers_per_batch > 0` and Reason BATCH_LIMIT.
-Require the active Factory marker, no Tasks remaining from the current
+Require the existing current directory, no Tasks remaining from the current
 plan, no pending checkpoint and trusted normal Worker terminal results;
 neither terminal text nor an empty plan proves this alone. COMPLETED has two
 mutually exclusive meanings: Reason DONE requires existing `# Done`, verified
 Project Verification, Intent Refinement Review and normal finalization;
 Reason CANCELLED requires explicit Cancel, no known ongoing Factory/owner
-operation and safe temporary-state cleanup, without claiming implementation
+operation and successful whole-directory archival, without claiming implementation
 completion or requiring Planner `# Done`/final verification. NEEDS_INPUT must preserve a saved question and
-provide an additional `QuestionFile: .idd/factory/preparation/question.md`
-or `QuestionFile: .idd/factory/current/question.md` when actually present,
-and may omit that field only for a request-level question before any
-preparation write. BLOCKED must state a specific reason, such as
+provide `QuestionFile: .idd/factory/current/question.md` when actually present,
+and may omit that field for a request-level question before initialization, including a replacement request's pre-initialization blocker or legacy ambiguity with no unambiguous current question. Do not overwrite an old run's question with replacement or migration Q/A; ask for the complete clarified replacement/migration decision explicitly. BLOCKED must state a specific reason, such as
 HOST_UNSUPPORTED, CHILD_UNCONFIRMED, CHECKPOINT_INCONSISTENT,
 VERIFICATION_NOT_CONFIRMED or PREFLIGHT_DECISION. Never emit conflicting
 intermediate terminal fields, a false completed result, a full transcript,
@@ -314,7 +262,7 @@ unbounded logs or internal Skill bodies.
 
 The fields are Root's attestation of its own confirmed checkpoints. Supervisor
 checks the correlated successful native Root terminal, field syntax/count and
-active request marker; it does not certify individual Worker outcomes or
+current directory existence; it does not certify individual Worker outcomes or
 reinspect `plan.md`, `completed.md` or `provenance.md`.
 They describe this Root's local successful Workers, not historical
 completed entries from earlier Roots. Do not generate CONTINUE from a
@@ -362,7 +310,7 @@ configured; never substitute a model or switch execution backend.
 
 Spawn a generic native child with a new context and no inherited history.
 Pass the absolute installed `idd-internal-factory-planner/SKILL.md` path,
-full original request (or its accessible persisted path), preparation/active
+full original request (or its accessible persisted path), current
 phase, chronological exact Q/A, original baseline, verified provenance,
 repository root and phase-specific optional completed summaries/verification
 failure. The child reads its entire installed Skill as its first substantive
@@ -370,7 +318,7 @@ action, validates assignment completeness and required references, then
 semantically selects relevant current Intent and Conditional Engineering.
 The Planner is read-only: it must not mutate project or Factory state, read
 execution policy, or inherit Root/other agent transcripts. Use native read-only
-permissions when available. Do not require active-only files in preparation.
+permissions when available. Preparation requires original request/baseline/provenance, but not a plan before Tasks.
 Root does not copy the protocol, full Intent tree or prior transcripts.
 A missing/unreadable Skill or invalid packet gives `BLOCKED` without planning.
 
@@ -503,9 +451,7 @@ then invoke a fresh Planner. Root never repairs failed checks itself,
 retries unchanged failures or invents a verification engine.
 An unchanged unverified failure blocks with `VERIFICATION_NOT_CONFIRMED`.
 
-On verified completion, record Implementation Result, perform the Intent
-Refinement Review below and remove `current/request.md`, preserving
-necessary ignored `.idd/factory/results/` review evidence.
+On verified completion, perform Intent Refinement Review, persist the Implementation Result and evidence, then finalize by whole-directory archival as specified below.
 
 ## Intent Refinement Review
 
@@ -528,11 +474,21 @@ changes and rerun affected checks. Never `git reset --hard`, blindly
 restore a whole file or revert an unrelated commit. If safe separation is
 impossible, stop with an explicit conflict and controlled correction.
 
-Deferred context may be kept in ignored `.idd/factory/results/` with
-baseline/authorization/necessary hunks; it is machine/worktree-local and
-depends on available Git objects. Review later must revalidate current
-patch applicability. Do not create a permanent approval DB or leave an
-active `current/request.md` for deferred review.
+Deferred context stays in current until archival. Later review reads the selected archive and revalidates current Git patch applicability without reactivating the run.
+
+## Run finalization and archival
+
+Root alone performs archival, after host-native evidence establishes no ongoing Writer/owner and sequential execution is assured. Create results if necessary; choose a unique name (timestamp plus collision-resistant suffix if needed). Use a host filesystem directory rename/move primitive with **no replacement**, within the same filesystem; verify its semantics (not a shell move that merges into an existing directory or falls back to copying). For example use a host-native exclusive mkdir for creation and an OS no-replace rename primitive for archival (Linux renameat2 with RENAME_NOREPLACE, macOS renamex_np with RENAME_EXCL, Windows MoveFileEx without REPLACE_EXISTING or COPY_ALLOWED). Use a bounded host operation, not a new runtime or installed helper. Verify source and destination parent are on the same filesystem and that results is not a symlink/reparse point. If no suitable primitive is available, block. Never copy/delete, overwrite, merge, or drop unknown or nested files. Retry name collisions with a different name. Any other failure preserves current and returns BLOCKED with concrete diagnostics. Do not write to the run after archival.
+
+For DONE, require trusted Planner Done, applicable Project Verification and Intent Refinement Review, with no unresolved normative conflict. Save implementation-result.md and bounded provenance and verification/review evidence in current before renaming to results/<unique-name>-completed/. Deferred valid refinements do not block. Only after successful rename return COMPLETED / DONE. This includes zero-Worker runs. Continue after a failed archive may repeat finalization alone only if the saved result, provenance and check evidence establish completion and applicability to actual Git/worktree state; otherwise repeat only necessary checks or remaining work. No readiness marker. A lost terminal after rename never reactivates history or automatically repeats work.
+
+Cancel requires explicit mode and safe writer/owner liveness, not intact request, completed Tasks or verification. If current is confirmed absent after legacy resolution, report no unfinished run rather than fabricate an archive or successful cancellation. Unconfirmed Task completion or corrupt files alone do not imply a live Writer. Rename the whole directory to results/<unique-name>-cancelled/; preserve project changes and unknown evidence. Only then return COMPLETED / CANCELLED with CompletedWorkers: 0.
+
+Restart: perform read-only replacement preflight, resolve blocking questions and confirm full new request, authorization, original baseline and inherited provenance before renaming old current to results/<unique-name>-replaced/. Block EngineeringManagementRequired before archival. Exclusively create new current and persist new unchanged request, inherited baseline and provenance before mutating Product Intent or performing durable coverage. Never reattribute inherited changes. Archive failure stops replacement; failure after archival preserves old archive and any newly created current, without automatically restoring old state. Restart without current follows New including its baseline gate.
+
+## Explicit legacy transition
+
+Before normal entry, block unresolved old preparation/ state (including access errors). Under Root ownership and the same writer safety checks, explicitly migrate once with user authorization: compare original requests, exact Q/A, provenance and results to establish which directories belong to the same unfinished run. If only a confirmed unfinished preparation exists, rename it to current without replacement. If both are confirmed related, move only nonconflicting missing entries using no-overwrite operations; compare identical entries before removing redundant copies, and preserve conflicts for explicit user resolution. Keep the request/provenance identity evidence in the legacy source until all other entries are accounted for; process identical entries only after comparing their content. Remove the empty legacy container only after verifying every entry was preserved. If interruption leaves identity unclear, require explicit resolution, never guess. Repeat safely after interruption. Archive confirmed completed leftovers by whole-directory rename; when evidence is insufficient, ask for a decision and retain both sources. Never infer a legacy or completed run merely from missing request.md. Do not interpret legacy state.json as a state machine; preserve it and use explicit Cancel/Restart. Do not permit New until the transition is resolved. No ongoing dual-format support.
 
 ## Design boundary
 
