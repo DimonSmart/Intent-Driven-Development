@@ -239,40 +239,25 @@ orchestration:
 
 ```text
 complete logical request
--> Factory Preflight
-   -> Product Intent preparation through normal Intent workflows when required
-   -> explicit Engineering preparation through idd-engineering-change when required
-   -> durable coverage validation
--> persist preparation -> fresh initial planner (inactive)
-   -> Question: exact answer -> authorized owners -> fresh planner
-   -> Done: final verification without activation
-   -> Tasks: validate first batch -> create active Factory state LAST
--> current batch
--> fresh sequential workers
--> fresh planner
--> Question | Done
+-> read-only Preflight and Git baseline gate
+-> exclusive current/ initialization with request, baseline, provenance
+-> Engineering then Product owner workflows -> durable coverage
+-> fresh initial Planner
+   -> Question: exact Q/A -> authorized owners -> fresh Planner
+   -> Done: final verification, review and whole-directory archival
+   -> Tasks: validate -> persist plan -> sequential Workers -> fresh Planner
 ```
 
-The entry workflow coordinates existing durable owners before active state.
-An initial Planner can ask while `current/request.md` is absent; exact Q/A
-are saved in preparation for continuation between sessions, and authorized
-durable owners run before renewed coverage and a fresh Planner. The first
-valid Task batch, not preflight alone, allows writing `current/request.md`
-LAST after its plan, immutable baseline, provenance and answers. Factory
-Planner remains read-only. Only Factory Worker may refine existing Intent
-monotonically; neither independently changes approved Product decisions or
-Engineering Rules.
-
-Factory does not package or run a .NET workflow runtime. It has no Factory MCP
-transport, process supervisor, retry state machine, authoritative attempt
-history, or exact continuation protocol.
-
-The repository is authoritative implementation reality. Temporary continuation
-state contains the original request and exact Q/A in
-`.idd/factory/preparation/` before activation and the original request,
-remaining batch, short completed summaries and exact answers in `current/`
-after activation. Only `current/request.md` denotes an active run.
-Pending preparation can be cancelled without undoing durable writes.
+All phases use the same Git-ignored current directory. Directory existence is
+the sole unfinished-run predicate; request/plan presence is diagnostic.
+The repository is authoritative implementation reality. Planner is read-only;
+only Worker may refine existing Intent monotonically. Rule mutations belong
+to idd-engineering-change, permitted during verified original Root Preparation
+before the first accepted Task batch. Cancel preserves project changes and
+archives the entire directory. Restart archives old current after read-only
+preflight, then initializes new current before authorized mutations.
+Factory adds no .NET runtime, MCP transport, persistent lifecycle marker,
+retry engine or authoritative attempt history.
 
 Every planner and worker receives a fresh semantic context. Workers share the
 repository but do not inherit the root or sibling transcripts. Platforms are
@@ -288,17 +273,15 @@ Future tasks are self-contained.
 Factory deliberately uses at-least-once execution. An interrupted task may run
 again against current repository reality.
 
-Planner `# Question` stops orchestration for one user decision. Before
-activation, answers are classified against the complete base request and the
+Planner `# Question` stops orchestration for one user decision. Before acceptance of the first Task batch, answers are classified against the complete base request and the
 original scope. A local choice creates no Engineering Rule; authorized
 Engineering changes use `idd-engineering-change`, with Product Intent
-updates afterward when both are required. After activation, a new durable
-Engineering decision cannot be applied while the active marker exists;
+updates afterward when both are required. After acceptance of the first Task batch, a new durable
+Engineering decision cannot be applied in the unfinished run;
 the run stays paused until completed/cancelled and restarted with the decision.
 
 Planner `# Done` uses existing final project verification when configured,
-even before the first Worker. Pre-activation success completes without an
-active run; failures provide bounded diagnostics to a fresh Planner, and
+even before the first Worker. Successful Done archives the whole current directory; failures provide bounded diagnostics to a fresh Planner, and
 repeated unchanged failure or `Not verified` is not a success.
 
 ## Routing Model

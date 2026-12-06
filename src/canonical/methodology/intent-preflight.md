@@ -29,9 +29,9 @@ handoff, durable coverage validation, and eventual
 
 ## Modes
 
-New requires absent current and resolved legacy state; do not replace or resume implicitly. For New, first perform read-only request/scope, host and managed Git baseline checks. Exclusively create current (use a single directory-create primitive that fails if the destination exists, not check-then-create with exist-ok). Save complete unchanged request, immutable original baseline and bounded provenance before any owner or implementation mutation. Preserve partial initialization and never substitute current HEAD for missing original baseline. Run Engineering then Product owner workflows, verify durable coverage, and invoke the initial Planner inside current. Save exact Q/A and renew authorized coverage as needed; valid Tasks are persisted in plan.md before Worker dispatch. Done goes to final verification and archival; Question, BLOCKED, invalid output and batch rotation preserve current. There is no separate activation or transfer.
+New requires absent current and resolved legacy state; do not replace or resume implicitly. Follow New-run ordering below.
 
-Continue reconciles current's original request, Q/A, baseline, provenance and actual Git without New's cleanliness gate. Missing mandatory data blocks or requires explicit recovery decision. Answer requires exact current/question.md, binds verbatim Q/A to original request and records it before any new Planner. A pre-initialization question instead requires the complete clarified request.
+Continue reconciles current's original request, Q/A, baseline, provenance and actual Git without New's cleanliness gate. Missing mandatory data blocks or requires explicit recovery decision. With current absent, report no unfinished run; never reactivate history or start New implicitly. Answer requires exact current/question.md, binds verbatim Q/A to original request and records it before any new Planner. A pre-initialization question instead requires the complete clarified request.
 
 Explicit Restart and Cancel follow Root's Run finalization and archival contract, including writer safety, immutable inherited baseline, read-only replacement checks before archival and no Engineering-changing replacement. Preserve selected mode on interruption recovery. Cancel never undoes project changes or requires proof of completed work.
 
@@ -233,7 +233,7 @@ following normative phases.
 
 For New, first perform read-only request/scope, host and managed Git baseline checks. Exclusively create current (use a single directory-create primitive that fails if the destination exists, not check-then-create with exist-ok). Save complete unchanged request, immutable original baseline and bounded provenance before any owner or implementation mutation. Preserve partial initialization and never substitute current HEAD for missing original baseline. Run Engineering then Product owner workflows, verify durable coverage, and invoke the initial Planner inside current. Save exact Q/A and renew authorized coverage as needed; valid Tasks are persisted in plan.md before Worker dispatch. Done goes to final verification and archival; Question, BLOCKED, invalid output and batch rotation preserve current. There is no separate activation or transfer.
 
-Engineering precedes Product. Failed owner mutations retain recovery context; no rollback.
+Engineering precedes Product. Failed owner mutations retain recovery context; no rollback. Root must preserve evidence of first accepted Task batch in existing provenance before dispatch, so a missing/empty plan cannot grant initial Preparation authority. Use the same exact saved question and chronological Q/A throughout.
 
 ## Original Git baseline and preflight provenance
 
@@ -331,7 +331,7 @@ unconfirmed native child terminal result stops Root with a precise existing
 chronological Q/A in `current/answers.md`. Classify the whole base request
 plus every applicable clarification, not the last answer alone. Before any new
 durable mutation, repeat request-level blocker checks, including conflicts and
-the original requested scope. Answers do not implicitly relax `intent-preserving`
+the original requested scope. The pre-initialization no-write rule does not remove current on a later answer blocker. Answers do not implicitly relax `intent-preserving`
 or other explicit restrictions.
 
 An implementation-local answer does not create a Rule. Authorized Engineering

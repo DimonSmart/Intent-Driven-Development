@@ -250,6 +250,7 @@ public sealed partial class NativeFactoryEndToEndLiveTests
                 Assert.False(File.Exists(Path.Combine(workspace, "src", "MiniCatalog", "ProductCode.cs")));
                 Assert.Contains(factoryReport.Agents, agent => agent.Role == "planner");
                 Assert.True(Directory.Exists(Path.Combine(workspace, ".idd", "factory", "current")));
+                Assert.Equal(true, factoryReport.FactoryProjectState.CurrentDirectoryPresent);
                 Assert.True(factoryReport.FactoryProjectState.CurrentRequestPresent);
                 Assert.True(factoryReport.FactoryProjectState.CurrentPlanPresent);
                 return;
@@ -286,6 +287,7 @@ public sealed partial class NativeFactoryEndToEndLiveTests
                     path => new FileInfo(path).Length > 0);
             }
             Assert.False(Directory.Exists(Path.Combine(workspace, ".idd", "factory", "current")));
+            Assert.Equal(false, factoryReport.FactoryProjectState.CurrentDirectoryPresent);
             Assert.False(factoryReport.FactoryProjectState.CurrentRequestPresent);
             Assert.All(factoryReport.Tasks, task => Assert.Equal("completed", task.Status));
 
@@ -294,6 +296,42 @@ public sealed partial class NativeFactoryEndToEndLiveTests
                 Path.Combine(artifactRoot, "project-verification.trx"), expectedTests: 9);
 
             Assert.True(File.Exists(Path.Combine(workspace, "src", "MiniCatalog", "ProductCode.cs")));
+
+            // A new independent request must not be blocked by the previous archive.
+            var resultsDirectory = Path.Combine(workspace, ".idd", "factory", "results");
+            var firstArchive = Assert.Single(Directory.GetDirectories(resultsDirectory, "*-completed"));
+            var firstRequest = await File.ReadAllTextAsync(Path.Combine(firstArchive, "request.md"));
+            Assert.True(File.Exists(Path.Combine(firstArchive, "implementation-result.md")));
+            await RunAsync("git", ["check-ignore", "--", Path.Combine(".idd", "factory", "current", "request.md"),
+                Path.Combine(".idd", "factory", "results", Path.GetFileName(firstArchive), "request.md")],
+                workspace, null, null, artifactRoot, "14-factory-ignore");
+
+            if (!verificationRecovery)
+            {
+                const string secondRequest = "Use $idd-factory-run in explicit New mode. Independently confirm the current MiniCatalog implementation already satisfies the approved product intent. Do not change project code, Intent, Engineering or tests. If the requirement is already satisfied, Planner may return # Done without a Worker. Complete configured final verification and archive this run.";
+                var secondMessage = Path.Combine(tempRoot, "second-last-message.json");
+                var second = await RunAsync(codex,
+                    ["exec", "--json", "--ignore-rules",
+                     "--enable", "multi_agent", "--enable", "multi_agent_v2",
+                     "--enable", "plugins", "--disable", "remote_plugin",
+                     "-c", "agents.max_depth=2", "-c", "agents.max_threads=10",
+                     "-c", "approval_policy=never",
+                     "-c", $"model_reasoning_effort={reasoning}", "--model", model,
+                     "--sandbox", "danger-full-access", "--cd", workspace,
+                     "--output-last-message", secondMessage, "-"],
+                    workspace, env, secondRequest + "\n\nReturn only JSON matching this schema:\n" + schema,
+                    artifactRoot, "15-second-independent-run", timeout: TimeSpan.FromMinutes(timeoutMinutes));
+                await File.WriteAllTextAsync(Path.Combine(artifactRoot, "second-codex-trace.jsonl"), second.Stdout);
+                using var secondJson = JsonDocument.Parse(await File.ReadAllTextAsync(secondMessage));
+                Assert.Equal("COMPLETED", secondJson.RootElement.GetProperty("status").GetString());
+                Assert.False(Directory.Exists(Path.Combine(workspace, ".idd", "factory", "current")));
+                var completedArchives = Directory.GetDirectories(resultsDirectory, "*-completed");
+                Assert.Equal(2, completedArchives.Length);
+                var secondArchive = Assert.Single(completedArchives.Where(path => path != firstArchive));
+                Assert.Equal(firstRequest, await File.ReadAllTextAsync(Path.Combine(firstArchive, "request.md")));
+                Assert.Contains(secondRequest, await File.ReadAllTextAsync(Path.Combine(secondArchive, "request.md")));
+                Assert.True(File.Exists(Path.Combine(secondArchive, "implementation-result.md")));
+            }
         }
         catch (Exception ex)
         {

@@ -309,13 +309,13 @@ The next Root starts with no outstanding plan, obtains a fresh Planner
 result and may run final verification after `# Done`. Root owns the
 complete plan/provenance/checkpoint verification before returning CONTINUE.
 Supervisor checks the real successful native Root terminal, strict
-CONTINUE fields/count and existing active request marker, but does not
+CONTINUE fields/count and existing current directory, but does not
 read or reconstruct nested checkpoints. Unknown or aborted native
 completion, malformed terminal or absent current directory blocks rotation.
 Root handles checkpoint/model ambiguity using existing BLOCKED/NEEDS_INPUT
 rules and preserves recovery evidence. Successful
 Cancel returns COMPLETED/CANCELLED, distinct from implementation DONE. Restart
-reconciles interrupted preparation before any authorized discard.
+reconciles inherited provenance before authorized whole-directory replacement.
 
 The counter and batch ordinal are not durable state. The next Root uses
 Continue with the original saved request and baseline, not a transcript copy.

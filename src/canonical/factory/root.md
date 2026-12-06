@@ -20,10 +20,8 @@ Factory version. **Before any project mutation**, require:
 - absolute shared repository path and explicit mode (New, Continue, Answer,
   Cancel or Restart);
 - positive `batch_ordinal` and `max_workers_per_batch` from Supervisor;
-- complete unchanged New/Restart request including attachments, exact persisted
-  request path on Continue, or applicable exact Q&A/recovery context;
-- repository/Skill access, authorized Preflight or verified phase-specific
-  baseline/provenance.
+- complete unchanged New/Restart request including attachments; on Continue or Answer, the exact saved request path and applicable Q/A or explicit recovery context;
+- repository/Skill access and host-native Writer/owner safety. Before Product/Engineering/implementation mutation require authorized Preflight or verified phase-specific baseline/provenance. Cancel and explicit legacy resolution require safety, not a readable request, valid baseline or completed checkpoint.
 
 If missing, ambiguous or contradictory, return `Status: BLOCKED`,
 `CompletedWorkers: 0` and a concise reason. Never infer request identity
@@ -93,7 +91,7 @@ identity, modes, scope, owner actions, Git baseline/provenance, recovery,
 questions, initialization and replacement. Read it in full. Root alone owns
 Preflight; Supervisor only dispatches.
 
-For New, first perform read-only request/scope, host and managed Git baseline checks. Exclusively create current (use a single directory-create primitive that fails if the destination exists, not check-then-create with exist-ok). Save complete unchanged request, immutable original baseline and bounded provenance before any owner or implementation mutation. Preserve partial initialization and never substitute current HEAD for missing original baseline. Run Engineering then Product owner workflows, verify durable coverage, and invoke the initial Planner inside current. Save exact Q/A and renew authorized coverage as needed; valid Tasks are persisted in plan.md before Worker dispatch. Done goes to final verification and archival; Question, BLOCKED, invalid output and batch rotation preserve current. There is no separate activation or transfer.
+For New, first perform read-only request/scope, host and managed Git baseline checks. Route-only and intent-only retain their no-Factory scope. Recheck current and legacy paths at Root entry, even if Supervisor already checked. Exclusively create current (use a single directory-create primitive that fails if the destination exists, not check-then-create with exist-ok). Save complete unchanged request, immutable original baseline and bounded provenance before any owner or implementation mutation. Preserve partial initialization and never substitute current HEAD for missing original baseline. Run Engineering then Product owner workflows, verify durable coverage, and invoke the initial Planner inside current. Save exact Q/A and renew authorized coverage as needed; valid Tasks are persisted in plan.md before Worker dispatch. Done goes to final verification and archival; Question, BLOCKED, invalid output and batch rotation preserve current. There is no separate activation or transfer.
 
 ## Temporary state
 
@@ -115,7 +113,7 @@ The sole unfinished-run predicate is the existence of `.idd/factory/current/` in
 .idd/factory/results/<unique-name>-replaced/
 ```
 
-All retained run material, including deferred review and nested diagnostics, belongs inside current until archival. Files are created as needed. The existing Git ignore covers the entire factory directory. Project Intent, Engineering and execution/verification policies remain outside. No additional active marker, status file, runtime or cleanup policy. Git remains authoritative for implementation; completed summaries alone do not prove success.
+All retained run material, including deferred review and nested diagnostics, belongs inside current until archival. Files are created as needed. Ensure the existing packaged .idd/factory/.gitignore or an equivalent project ignore covers current and results before saving run files; never track run data. Project Intent, Engineering and execution/verification policies remain outside. No additional active marker, status file, runtime or cleanup policy. Git remains authoritative for implementation; completed summaries alone do not prove success.
 
 Use the existing host-native Writer safety protocol; a pending run is not proof of a live Writer.
 
@@ -124,7 +122,7 @@ Use the existing host-native Writer safety protocol; a pending run is not proof 
 Follow `references/intent-preflight.md`:
 
 - **New:** use exclusive initialization and durable preparation.
-- **Continue:** reconcile saved request, Q/A, Git and provenance, including incomplete initialization and finalization.
+- **Continue:** reconcile saved request, Q/A, Git and provenance, including incomplete initialization and finalization. With verified absent current, report no unfinished run; do not reconstruct it from results or start New.
 - **Answer:** bind the exact saved question and append exact Q/A before replanning.
 - **Cancel/Restart:** apply the archival and replacement contract below.
 
@@ -155,7 +153,7 @@ completion from missing or incomplete files.
 
 ## Initial Planner
 
-After durable coverage, invoke the initial Planner inside current. Save exact Question/Q&A; Done triggers final verification; BLOCKED preserves state.
+After durable coverage, invoke the initial Planner inside current. Save exact Question/Q&A; Done triggers final verification; BLOCKED preserves state. Before accepting the first Task batch, record its acceptance in the existing bounded provenance checkpoint together with the validated plan evidence. This is authorization history, not a new lifecycle marker. Recover it conservatively after interruption; missing plan alone never reopens initial Engineering authority.
 
 Validate the entire correlated native terminal against the Planner protocol. Require 1–4 complete new Tasks, valid ExecutionProfiles, current IDs and freshness; never truncate or retry invalid output. Longer legacy saved plans remain resumable.
 
@@ -250,8 +248,7 @@ Reason CANCELLED requires explicit Cancel, no known ongoing Factory/owner
 operation and successful whole-directory archival, without claiming implementation
 completion or requiring Planner `# Done`/final verification. NEEDS_INPUT must preserve a saved question and
 provide `QuestionFile: .idd/factory/current/question.md` when actually present,
-and may omit that field only for a request-level question before any
-preparation write. BLOCKED must state a specific reason, such as
+and may omit that field for a request-level question before initialization, including a replacement request's pre-initialization blocker or legacy ambiguity with no unambiguous current question. Do not overwrite an old run's question with replacement or migration Q/A; ask for the complete clarified replacement/migration decision explicitly. BLOCKED must state a specific reason, such as
 HOST_UNSUPPORTED, CHILD_UNCONFIRMED, CHECKPOINT_INCONSISTENT,
 VERIFICATION_NOT_CONFIRMED or PREFLIGHT_DECISION. Never emit conflicting
 intermediate terminal fields, a false completed result, a full transcript,
@@ -475,7 +472,7 @@ Deferred context stays in current until archival. Later review reads the selecte
 
 ## Run finalization and archival
 
-Root alone performs archival, after host-native evidence establishes no ongoing Writer/owner and sequential execution is assured. Create results if necessary; choose a unique name (timestamp plus collision-resistant suffix if needed). Use a host filesystem directory rename/move primitive with **no replacement**, within the same filesystem; verify its semantics (not a shell move that merges into an existing directory or falls back to copying). If no suitable primitive is available, block. Never copy/delete, overwrite, merge, or drop unknown or nested files. Retry name collisions with a different name. Any other failure preserves current and returns BLOCKED with concrete diagnostics. Do not write to the run after archival.
+Root alone performs archival, after host-native evidence establishes no ongoing Writer/owner and sequential execution is assured. Create results if necessary; choose a unique name (timestamp plus collision-resistant suffix if needed). Use a host filesystem directory rename/move primitive with **no replacement**, within the same filesystem; verify its semantics (not a shell move that merges into an existing directory or falls back to copying). For example use a host-native exclusive mkdir for creation and an OS no-replace rename primitive for archival (Linux renameat2 with RENAME_NOREPLACE, macOS renamex_np with RENAME_EXCL, Windows MoveFileEx without REPLACE_EXISTING or COPY_ALLOWED). Use a bounded host operation, not a new runtime or installed helper. Verify source and destination parent are on the same filesystem and that results is not a symlink/reparse point. If no suitable primitive is available, block. Never copy/delete, overwrite, merge, or drop unknown or nested files. Retry name collisions with a different name. Any other failure preserves current and returns BLOCKED with concrete diagnostics. Do not write to the run after archival.
 
 For DONE, require trusted Planner Done, applicable Project Verification and Intent Refinement Review, with no unresolved normative conflict. Save implementation-result.md and bounded provenance and verification/review evidence in current before renaming to results/<unique-name>-completed/. Deferred valid refinements do not block. Only after successful rename return COMPLETED / DONE. This includes zero-Worker runs. Continue after a failed archive may repeat finalization alone only if the saved result, provenance and check evidence establish completion and applicability to actual Git/worktree state; otherwise repeat only necessary checks or remaining work. No readiness marker. A lost terminal after rename never reactivates history or automatically repeats work.
 
@@ -485,7 +482,7 @@ Restart: perform read-only replacement preflight, resolve blocking questions and
 
 ## Explicit legacy transition
 
-Before normal entry, block unresolved old preparation/ state (including access errors). Under Root ownership and the same writer safety checks, explicitly migrate once with user authorization: compare original requests, exact Q/A, provenance and results to establish which directories belong to the same unfinished run. If only a confirmed unfinished preparation exists, rename it to current without replacement. If both are confirmed related, move only nonconflicting missing entries using no-overwrite operations; compare identical entries before removing redundant copies, and preserve conflicts for explicit user resolution. Preserve original evidence until all entries are accounted for; repeat safely after interruption. Archive confirmed completed leftovers by whole-directory rename; when evidence is insufficient, ask for a decision and retain both sources. Never infer a legacy or completed run merely from missing request.md. Do not interpret legacy state.json as a state machine; preserve it and use explicit Cancel/Restart. Do not permit New until the transition is resolved. No ongoing dual-format support.
+Before normal entry, block unresolved old preparation/ state (including access errors). Under Root ownership and the same writer safety checks, explicitly migrate once with user authorization: compare original requests, exact Q/A, provenance and results to establish which directories belong to the same unfinished run. If only a confirmed unfinished preparation exists, rename it to current without replacement. If both are confirmed related, move only nonconflicting missing entries using no-overwrite operations; compare identical entries before removing redundant copies, and preserve conflicts for explicit user resolution. Keep the request/provenance identity evidence in the legacy source until all other entries are accounted for; process identical entries only after comparing their content. Remove the empty legacy container only after verifying every entry was preserved. If interruption leaves identity unclear, require explicit resolution, never guess. Repeat safely after interruption. Archive confirmed completed leftovers by whole-directory rename; when evidence is insufficient, ask for a decision and retain both sources. Never infer a legacy or completed run merely from missing request.md. Do not interpret legacy state.json as a state machine; preserve it and use explicit Cancel/Restart. Do not permit New until the transition is resolved. No ongoing dual-format support.
 
 ## Design boundary
 

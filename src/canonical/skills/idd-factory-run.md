@@ -23,7 +23,7 @@ preflight probe, alternate shell backend, polling or custom runtime is required.
 
 Resolve positive integer `max_workers_per_batch` once (default **8**).
 Reject invalid, conflicting, fractional or non-positive overrides; never
-persist it. Choose only New / Continue / Answer / Cancel / Restart. Inspect the existence and type of .idd/factory/current/; missing request or plan does not mean free. Access errors or non-directory paths block. An unresolved legacy preparation/ requires explicit Root-led transition, not New. Existing saved question precedes an inferred new request. For unrelated New with current, ask Continue, Restart or Cancel; do not silently dispatch a different mode. Explicit Continue/Cancel/Restart is passed unchanged, including recovery. Supply the complete verbatim New/Restart request including attachments, saved request path and exact Q/A as applicable. Root alone decides semantic Preflight, authorization and recovery.
+persist it. Choose only New / Continue / Answer / Cancel / Restart. Inspect the existence and type of .idd/factory/current/; missing request or plan does not mean free. Access errors or non-directory paths block. An unresolved legacy preparation/ requires explicit Root-led transition, not New. Ask for explicit migration authorization; dispatch a fresh Root in the selected existing recovery mode with the exact decision (no separate command). Existing saved question precedes an inferred new request. For unrelated New with current, ask Continue, Restart or Cancel; do not silently dispatch a different mode. Explicit Continue/Cancel/Restart is passed unchanged, including recovery. Supply the complete verbatim New/Restart request including attachments, saved request path and exact Q/A as applicable. Root alone decides semantic Preflight, authorization and recovery.
 
 ## Sequential batch dispatch
 
@@ -37,8 +37,7 @@ installed absolute Root Skill path and an instruction to read its entire
 Skill/references before work; shared absolute repository cwd, mode,
 unambiguous literal `batch_ordinal: <positive integer>` and
 `max_workers_per_batch: <positive integer>` assignment lines; complete
-New/Restart request or exact `current/request.md` for subsequent Continue;
-and exact question/answer when applicable. Do not send contradictory
+New/Restart request or exact `current/request.md` for subsequent Continue (if missing, pass the path and recovery context, not an invented request); Cancel requires only the explicit mode and safety context. Pass exact question/answer when applicable. Do not send contradictory
 limits, previous Root/Worker transcripts, pasted protocols or large
 provenance/logs. Supervisor never spawns Planner or Worker itself.
 
@@ -83,7 +82,7 @@ surviving active Writer. A pending checkpoint, missing trusted terminal or
 aborted transcript by itself is NOT evidence that a Writer is still running.
 When the host's ended-turn lifecycle and available native evidence show no
 active managed Writer, dispatch one fresh Root in the explicitly selected Continue, Restart or Cancel mode: Root must
-reconcile the saved Task and Git changes before any new Writer. Do not make
+reconcile the saved Task and Git changes before any new Writer; Cancel does not require successful reconciliation of Task completion. Do not make
 manual OS-process inspection a default prerequisite for such recovery.
 
 If the host reports a still-active prior Writer, the previous top-level
@@ -104,7 +103,7 @@ Require exactly one each of these separate **plain-text** final fields:
 The local count can exceed the target. Accept `CONTINUE / BATCH_LIMIT`
 only from a correlated, trustworthy successful native Root terminal with
 `CompletedWorkers >= max_workers_per_batch > 0`, the exact terminal fields
-and an existing `.idd/factory/current/` directory.
+and an existing regular `.idd/factory/current/` directory (access/type uncertainty blocks).
 Root is responsible for verifying its own Worker terminals, closing pending
 checkpoints and confirming the entire Planner plan is complete before it
 returns CONTINUE. Supervisor neither reads `plan.md`, `completed.md` or
@@ -122,13 +121,12 @@ the next Root may receive `# Done` and finalize.
 `# Done`, Project Verification passed and Intent Refinement Review finished.
 `COMPLETED / CANCELLED` is Root's attestation of explicit Cancel, no known
 ongoing Factory/owner operation and successful whole-directory archival, **not**
-implementation completion. Reject CANCELLED from another entry mode.
+implementation completion. Reject CANCELLED from another entry mode or with nonzero CompletedWorkers.
 Reject either COMPLETED reason if current still exists or absence cannot be verified. Supervisor does not rerun or independently certify Root's inner work.
 
 `NEEDS_INPUT` returns the exact question. If `QuestionFile` is present,
 allow only an existing `.idd/factory/current/question.md`, and read/relay it exactly. A
-request-level question before preparation uses the actual diagnostic text,
-not an invented saved file.
+request-level question before initialization (including replacement/migration ambiguity) uses actual diagnostic text, not an invented saved file.
 
 `BLOCKED`, malformed result, unavailable native capability, inconsistent
 checkpoint or uncertain native completion stops immediately, preserving
