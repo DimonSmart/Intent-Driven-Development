@@ -37,6 +37,11 @@ history.
 
 ## What to compare
 
+Follow the Factory testing principle in
+[IDD-0001](../.idd/intent/IDD-0001.spec-factory-orchestration.md#design-principle):
+measure what Factory adds to the model's capabilities, not the model's capabilities
+in isolation.
+
 The primary comparison is **direct single-agent implementation versus native
 Factory**. Both runs must start from the same repository snapshot, receive an
 equivalent task, use the same model and reasoning effort, and pass the same
