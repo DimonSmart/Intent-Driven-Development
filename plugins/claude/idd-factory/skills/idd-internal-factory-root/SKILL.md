@@ -260,6 +260,8 @@ VERIFICATION_NOT_CONFIRMED or PREFLIGHT_DECISION. Never emit conflicting
 intermediate terminal fields, a false completed result, a full transcript,
 unbounded logs or internal Skill bodies.
 
+For `COMPLETED / DONE` only, append the Implementation Result's concise product-oriented summary as ordinary text after the terminal fields, preserving verification limitations. Do not introduce additional terminal fields.
+
 The fields are Root's attestation of its own confirmed checkpoints. Supervisor
 checks the correlated successful native Root terminal, field syntax/count and
 current directory existence; it does not certify individual Worker outcomes or
@@ -452,6 +454,8 @@ retries unchanged failures or invents a verification engine.
 An unchanged unverified failure blocks with `VERIFICATION_NOT_CONFIRMED`.
 
 On verified completion, perform Intent Refinement Review, persist the Implementation Result and evidence, then finalize by whole-directory archival as specified below.
+
+Include a concise product-oriented summary of the entire run in the existing Implementation Result, based on actual outcomes and verification. Describe added, changed or removed product behavior and contracts, not individual code changes. Normally use 1–5 points, covering affected public contracts, compatibility and material non-functional properties. Explicitly identify behavior-preserving work and material verification limitations. Use already available run-wide evidence, including earlier Root batches, without a separate analysis; on finalization-only recovery reuse the saved summary or available evidence and state any limitations.
 
 ## Intent Refinement Review
 

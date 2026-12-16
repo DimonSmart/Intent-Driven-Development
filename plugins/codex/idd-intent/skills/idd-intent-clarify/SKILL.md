@@ -42,7 +42,7 @@ Ask questions about outcomes, not approval of machinery: what does the user need
 
 1. Restate likely product meaning; separate observed facts, proposed mechanisms and assumptions.
 2. Gather only missing, relevant project context.
-3. Identify blocking decisions and ask focused questions if needed.
+3. Identify blocking decisions. Prefer proposing a recommended product decision with a brief rationale over asking an open-ended question. When several decisions are needed, number them and allow the user to approve all or specify exceptions. Revisit confirmed decisions only when new information materially affects them. Never infer approval from silence. Ask direct questions when evidence is insufficient to make a meaningful recommendation.
 4. Challenge unjustified accidental complexity and equally acknowledge justified complexity, scale, accessibility, compliance or extension requirements.
 5. Offer Original / Simpler / Minimal only when there are genuinely useful alternatives; this is not a mandatory template and a cheaper inadequate variant is not a solution. Never override an explicitly justified full-feature requirement with an MVP.
 6. Present a concrete proposal and its consequences, or prepare Specification-Ready Intent when enough is known.

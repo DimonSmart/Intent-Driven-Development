@@ -131,6 +131,8 @@ ongoing Factory/owner operation and successful whole-directory archival, **not**
 implementation completion. Reject CANCELLED from another entry mode or with nonzero CompletedWorkers.
 Reject either COMPLETED reason if current still exists or absence cannot be verified. Supervisor does not rerun or independently certify Root's inner work.
 
+For accepted `COMPLETED / DONE`, lead the final user-facing response with Root's concise product-oriented summary (ordinary text, not a terminal field), preserving verification limitations. Do not independently reconstruct the summary from code, Intent documents or Worker transcripts.
+
 `NEEDS_INPUT` returns the exact question. If `QuestionFile` is present,
 allow only an existing `.idd/factory/current/question.md`, and read/relay it exactly. A
 request-level question before initialization (including replacement/migration ambiguity) uses actual diagnostic text, not an invented saved file.
