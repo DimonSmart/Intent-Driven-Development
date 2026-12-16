@@ -140,6 +140,8 @@ changes.
 
 ## Report
 
+Lead the user-facing report with a concise summary of actual product changes in terms of user-visible behavior and product contracts, not implementation details. If behavior is unchanged, state that explicitly. Distinguish verified outcomes from unverified ones; include technical details only as useful supporting information.
+
 Use these fields:
 
 ```text
