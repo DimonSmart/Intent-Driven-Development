@@ -448,7 +448,7 @@ An unchanged unverified failure blocks with `VERIFICATION_NOT_CONFIRMED`.
 
 On verified completion, perform Intent Refinement Review, persist the Implementation Result and evidence, then finalize by whole-directory archival as specified below.
 
-Include a concise product-oriented summary of the entire run in the existing Implementation Result, based on actual outcomes and verification. Describe added, changed or removed product behavior and contracts, not individual code changes. Explicitly identify behavior-preserving work and material verification limitations. Use already available run-wide evidence, including earlier Root batches, without a separate analysis; on finalization-only recovery reuse the saved summary or available evidence and state any limitations.
+Include a concise product-oriented summary of the entire run in the existing Implementation Result, based on actual outcomes and verification. Describe added, changed or removed product behavior and contracts, not individual code changes. Normally use 1–5 points, covering affected public contracts, compatibility and material non-functional properties. Explicitly identify behavior-preserving work and material verification limitations. Use already available run-wide evidence, including earlier Root batches, without a separate analysis; on finalization-only recovery reuse the saved summary or available evidence and state any limitations.
 
 ## Intent Refinement Review
 
