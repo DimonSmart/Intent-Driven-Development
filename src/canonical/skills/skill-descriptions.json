@@ -159,7 +159,7 @@
     "exposure": "workflow"
   },
   "idd-intent-import": {
-    "description": "Migrate supplied durable knowledge into normalized Product Intent and explicit source-owned Engineering Rules, with safe semantic planning, lazy Engineering bootstrap, conflict blocking, and shared mechanical validation.",
+    "description": "Import durable knowledge from supplied documents, customer interviews, meeting transcripts and other conversations into normalized Product Intent and explicit source-owned Engineering Rules; distinguish confirmed decisions from proposals, with conflict blocking, lazy Engineering bootstrap and shared mechanical validation.",
     "adapters": {
       "claude": {
         "frontmatter": {

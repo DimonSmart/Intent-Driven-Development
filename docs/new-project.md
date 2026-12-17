@@ -54,6 +54,22 @@ idd-project-init
 
 This creates the minimal `.idd/intent/` structure and connects the repository to the installed IDD workflows.
 
+### If customer conversations already exist
+
+Instead of restarting discovery, ask IDD to import the supplied meeting
+transcripts, customer interviews or notes:
+
+```text
+Import the supplied customer conversations as initial Product Intent.
+Use mode: propose; identify established decisions and open questions.
+```
+
+Review the proposal, clarify material gaps where necessary, and request
+`mode: apply-safe` using the sources and any confirmed answers. Already
+established decisions do not need a second confirmation. Keep original
+conversations outside the normative Intent model. Proceed to the remaining
+clarification and implementation steps only as needed.
+
 ## 5. Clarify the First Product Area
 
 Ask in ordinary language:

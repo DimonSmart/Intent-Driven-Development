@@ -9,14 +9,19 @@ installs the generated `idd-intent` plugin into an isolated Codex home, and
 invokes the generated `$idd-intent-import` skill against isolated temporary
 repositories.
 
-It exercises six scenarios:
+It exercises seven scenarios:
 
 - mixed Product Intent + explicit Engineering decisions;
 - Product Intent with no Engineering material;
 - unresolved technical alternatives;
 - existing equivalent Engineering Rule;
 - conflict with an existing current Rule;
-- explicit replacement of an existing Rule while preserving its stable ID.
+- explicit replacement of an existing Rule while preserving its stable ID;
+- two dated customer meeting transcripts containing accepted and replaced requirements,
+  an accepted living ADR, rejected/deferred proposals, an unconfirmed Engineering
+  suggestion, and an unresolved Product decision. Checks proposal-only cleanliness,
+  source preservation, safe applied files, and uses a separate read-only LLM judge
+  on actual documents and reports (including source attribution).
 
 Run explicitly from the repository root (requires installed and authenticated
 Codex; these evaluations consume tokens and must never run in normal CI).

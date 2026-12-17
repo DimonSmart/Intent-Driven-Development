@@ -49,7 +49,7 @@ are references belonging to other skills, not standalone commands.
 | --- | --- |
 | An existing repository does not use IDD yet | Run `idd-project-init`. It can offer interactive bootstrap when implementation exists without current intent. |
 | Existing implementation has little or unreliable product documentation | Ask to reconstruct and confirm the current Product Intent from the implementation. |
-| Existing documents already express current product knowledge and/or accepted durable Engineering decisions | Ask to import the supplied knowledge into separate Intent and Engineering layers. |
+| Existing documents or customer conversations express current product knowledge and/or accepted durable Engineering decisions | Ask to import the supplied knowledge into separate Intent and Engineering layers. |
 | Project terminology is genuinely ambiguous or project-specific | Explicitly run `idd-glossary-build` to create or update the optional glossary. |
 | You need to confirm that IDD is installed and initialized correctly | Follow [Verify Installation](verify-installation.md). |
 | You are starting from an idea | Run `idd-project-init`, then ask to clarify the first product behavior. |
@@ -164,6 +164,23 @@ explicit accepted implementation-only durable decisions may go to Engineering.
 Suggestions, alternatives, historical context, and code-derived patterns do not
 become Rules. Import is not the reverse-discovery workflow for an undocumented
 codebase.
+
+Customer interviews, meeting transcripts, and chat logs can also seed a new
+product or update an existing one. For example:
+
+```text
+Import the customer meeting transcripts from ./customer-meetings using mode: propose.
+Extract established current requirements and decisions, reconcile corrections across
+meetings, show source locations, and list open questions. Do not change files yet.
+```
+
+Review the proposal and clarify only material unresolved decisions. When ready,
+request `mode: apply-safe` for the supplied sources and any confirmed answers;
+it writes only unambiguous current decisions. An interview observation or a
+developer's suggestion is not by itself a requirement. The import report traces
+material decisions to available speakers and locations; it is not another
+Intent document. Original transcripts remain unchanged. No implementation or
+Factory run is implied.
 
 Like bootstrap, import may identify genuinely ambiguous terminology. For an apply workflow it asks for explicit consent before handing approved candidates to `idd-glossary-build`. Proposal-only import reports candidates as an optional follow-up without creating files.
 
