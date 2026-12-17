@@ -198,9 +198,12 @@ the Supervisor cannot and must not reconstruct it from nested traces or
 revalidate the plan/provenance files.
 
 At this verified plan boundary:
-- If `completed_workers >= max_workers_per_batch`, do NOT start
-  another Planner, Worker, final verification or Intent Refinement Review
-  in this Root. Preserve the active state and return exactly:
+- If `completed_workers >= max_workers_per_batch`, first resolve and satisfy
+  any applicable Project Verification `checkpoint` (see below). Absent policy
+  or absent checkpoint section means no extra checks or agents. Only gate
+  recovery may start another Planner/Worker here; do not start final
+  verification or Intent Refinement Review. After success preserve the active
+  state and return exactly:
 
       Status: CONTINUE
       CompletedWorkers: <actual confirmed successful Workers in this Root>
@@ -210,7 +213,8 @@ At this verified plan boundary:
   Planner (which may return `# Task`, `# Question` or `# Done`).
 
 When a Root begins with an empty pending plan and its local count is zero,
-it invokes a fresh Planner normally. Finishing a plan exactly at the
+it first resolves any outstanding verification obligation, then invokes a fresh
+Planner normally. Never fabricate a BATCH_LIMIT from a prior Root's count. Finishing a plan exactly at the
 target rotates before another Planner; the next Root may obtain `# Done`
 and finalize. Do not create an extra Root after ordinary `COMPLETED`
 when the target was never reached.
@@ -244,7 +248,7 @@ supported by actual confirmed Worker checkpoints in this Root.
 CONTINUE is legal ONLY after full **plan-boundary** checkpoint with
 `CompletedWorkers >= max_workers_per_batch > 0` and Reason BATCH_LIMIT.
 Require the existing current directory, no Tasks remaining from the current
-plan, no pending checkpoint and trusted normal Worker terminal results;
+plan, no pending Worker or mandatory verification checkpoint and trusted normal Worker terminal results;
 neither terminal text nor an empty plan proves this alone. COMPLETED has two
 mutually exclusive meanings: Reason DONE requires existing `# Done`, verified
 Project Verification, Intent Refinement Review and normal finalization;
@@ -275,13 +279,15 @@ retry counters.
 
 Root runs one Planner/Worker step at a time:
 
-1. With no executable Task left, verify the full plan boundary. Return
-   `CONTINUE / BATCH_LIMIT` at the Worker target **before** another
+1. With no executable Task left, verify the full plan boundary and resolve
+   any due checkpoint verification before normal planning or rotation. Return
+   `CONTINUE / BATCH_LIMIT` at the Worker target **before** another ordinary
    Planner; otherwise spawn a fresh Planner and validate its terminal form.
 2. A validated Question suspends, Done triggers final verification, and
    valid Tasks become the next saved plan; failure preserves state.
 3. For the first remaining Task, resolve scope, Engineering and
-   ExecutionProfile, persist pending provenance and spawn one fresh Worker.
+   ExecutionProfile, persist pending provenance (including a due verification
+   obligation as described below) and spawn one fresh Worker.
 4. After trusted normal Worker completion, reconcile the after-state,
    commit the complete Task checkpoint and increment the
    local Worker counter.
@@ -297,7 +303,7 @@ for all descendant native `task_name` values, e.g.
 `idd_factory_planner_b0001_0001` and
 `idd_factory_worker_b0001_0001`. The suffix identifies a LOCAL attempt;
 rejected attempts consume names, and names never repeat in visible host
-history. Historical flat names are reporter-only.
+history. For verification Skill children use distinct `idd_factory_verification_bNNNN_NNNN` names with the same freshness and correlation rules. Historical flat names are reporter-only.
 
 Pass `task_name` in spawn arguments, **not** in the child's Task packet.
 Every Planner/Worker spawn explicitly sets `fork_turns: "none"`, uses the
@@ -379,7 +385,7 @@ the Task pending; no replacement Writer starts on uncertain completion.
 
 ### Waiting and interruption
 
-Use native blocking/event-driven terminal waits for Planner and Worker; do
+Use native blocking/event-driven terminal waits for Planner, Worker and verification Skill children; do
 not wake the Root for frequent model-driven progress checks. In Codex request
 `wait_agent(timeout_ms: 600000)` (10 minutes) when supported, otherwise the
 longest blocking interval supported by the actual host schema. Prefer genuine
@@ -437,6 +443,40 @@ Question triggers saved exact Q&A; Done triggers project verification.
 
 ## Project verification and completion
 
+### Batch checkpoint
+
+Before dispatching a Worker that would reach the local rotation target, read
+`references/project-verification.md` and validate the policy. If `checkpoint`
+is explicitly configured, record a bounded pending checkpoint verification
+obligation in existing `provenance.md` **before** dispatch, with the originating
+policy evidence and covered plan identity. Do not save batch counts/ordinals.
+Keep it through the current plan and any correction plan; run no checkpoint
+checks mid-plan. At the verified plan boundary resolve the actual covered
+change scope and assigned checks. Persist the obligation before any check,
+including when policy is discovered at the boundary. An empty selection
+satisfies the gate without an agent; absent checkpoint creates no obligation.
+
+On Continue/Answer reconcile pending verification before ordinary planning,
+rotation or finalization, independently of the fresh local Worker count.
+Finish/reconcile remaining Tasks first, including correction Tasks. A pending
+obligation is not proof of Worker success. If saved policy or evidence changed,
+revalidate; do not silently discard a required gate (ask for a policy decision
+if it was removed or cannot be reconciled). Record bounded context/check
+results against actual Git/worktree state in existing provenance; clear the
+obligation only after all assigned checks satisfy the policy. Repeat when
+freshness or completion is uncertain. No separate marker, runtime or cache.
+
+Use the existing verification-failure handoff below for checkpoint failures.
+A fresh Planner receives the context and actionable diagnostic; run any
+validated correction plan with ordinary Workers, then repeat every assigned
+checkpoint check at its full plan boundary, even beyond the Worker target.
+A Planner Done during recovery cannot discharge a pending gate; without a
+trusted change or new evidence, unchanged failure blocks. Once the gate passes,
+resume ordinary flow using only this Root's actual Worker count. Do not run
+final verification in place of a pending checkpoint.
+
+### Final gate and shared failure handoff
+
 On genuine Planner `# Done`, apply `references/project-verification.md`
 in `final` context. Workers perform task-local checks separately. If the
 policy is absent, discover and execute the applicable final fallback.
@@ -445,11 +485,15 @@ completion on conclusive required task-local evidence (or a genuine
 no-work `# Done`); explicitly report that no project-level check ran.
 An invalid configured policy, incomplete discovery, or an unavailable,
 refused, failed or unverified assigned/discovered check blocks approval.
-If final verification fails or remains unverified, save bounded
-`verification-failure.md` (check, exit result, relevant diagnostic),
+For either context, use its assigned `run`, `instructions` and `skill` checks
+as defined by the shared policy. If verification fails or remains unverified, save bounded
+`verification-failure.md` (context, check ID, exit/result status, relevant diagnostic),
 then invoke a fresh Planner. Root never repairs failed checks itself,
 retries unchanged failures or invents a verification engine.
-An unchanged unverified failure blocks with `VERIFICATION_NOT_CONFIRMED`.
+An unchanged unverified failure blocks with `VERIFICATION_NOT_CONFIRMED`;
+user-owned missing input follows the existing saved-question protocol. Do not
+let advisory audit findings become correction Tasks. After successful recovery
+retire the active failure diagnostic and retain bounded evidence in provenance.
 
 On verified completion, perform Intent Refinement Review, persist the Implementation Result and evidence, then finalize by whole-directory archival as specified below.
 

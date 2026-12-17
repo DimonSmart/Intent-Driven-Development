@@ -21,4 +21,6 @@ Read `references/project-verification.md` before proposing a policy. Treat it as
 4. Show the discovered commands and a compact minimal proposal. Ask only questions discovery cannot answer, such as Docker/external safety, costly-suite consent, or required user UI scenarios.
 5. After explicit confirmation, write the complete YAML document to `.idd/verification.yaml`. For a simple project use one check plus `default`; add context sections only when different scope or cost requires them.
 
+Offer `skill: <installed Skill name>` for explicitly requested audit checks in `checkpoint` and/or `final` only. Validate named Skills through host discovery and reject Skill checks in `default`, `direct` or `subtask`. Never enable `checkpoint` automatically; preserve independent context selections and explain that an absent checkpoint does not inherit default checks.
+
 Never run a discovered command merely to estimate duration. Use `confirmation: required` for an agent-runnable costly command that needs user consent, and `instructions` for a check only the user or external environment can perform.

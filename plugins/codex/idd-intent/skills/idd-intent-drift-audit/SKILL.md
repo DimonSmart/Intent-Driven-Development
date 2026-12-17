@@ -195,6 +195,22 @@ embedding, similarity, or other deterministic heuristics for Conditional
 selection. For project-wide audits, determine relevant Conditional rules
 separately for each audit area.
 
+### Factory verification invocation
+
+When invoked as a `checkpoint` or `final` Skill check, use the caller's explicit
+covered change scope, including worktree changes, relevant preservation boundaries
+and applicable mandatory Engineering Rules. Remain read-only; do not dispatch
+Project Verification, fallback, or any verification Skill recursively. Use
+available current evidence and authorized focused observations instead.
+Return the shared `Status:` and `Reason:` contract in `references/project-verification.md`
+instead of the standalone report: `FAIL` for confirmed violations of current
+Product Intent or applicable mandatory Engineering Rules, with actionable
+findings; `NOT_VERIFIED` if material conformance cannot be established;
+`NOT_APPLICABLE` only with a justified absence of relevant scope; otherwise
+`PASS`. Recommendations, possible improvements and non-normative findings
+remain advisory, not automatic correction Tasks. Standalone invocation keeps
+the existing scope, workflow and report.
+
 ### Verification use
 
 When repository commands are materially useful for a finding, resolve

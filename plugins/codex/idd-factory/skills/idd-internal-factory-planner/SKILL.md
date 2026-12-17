@@ -188,4 +188,8 @@ Return exactly `# Done` only after re-evaluating the original request against
 current repository reality and current intent and finding no remaining
 implementation task. Project verification is performed by the orchestrator
 afterward; do not create a verification-only task solely to run the configured
-project verification.
+project verification. For a `verification-failure.md` handoff, assess the named
+checkpoint or final failure and plan only actionable corrections supported by
+evidence; do not turn advisory findings into implementation Tasks or claim the
+gate passed. Return Question for a user-owned decision, BLOCKED for an
+unresolvable obstacle, or Done when no safe corrective Task remains.
