@@ -37,6 +37,29 @@ public sealed class InternalFactorySkillTests(GenerationFixture fixture)
     [Theory]
     [InlineData("codex")]
     [InlineData("claude")]
+    public void FactoryCheckpointVerification_UsesExistingPackagedContracts(string platform)
+    {
+        var plugins = Path.Combine(fixture.MarketplaceRoot, "plugins", platform);
+        var rootSkill = Path.Combine(plugins, "idd-factory", "skills", "idd-internal-factory-root");
+        var root = fixture.ReadText(Path.Combine(rootSkill, "SKILL.md"));
+        var policy = fixture.ReadText(Path.Combine(rootSkill, "references", "project-verification.md"));
+        var drift = fixture.ReadText(Path.Combine(plugins, "idd-intent", "skills", "idd-intent-drift-audit", "SKILL.md"));
+
+        Assert.Contains("if its section is absent, select no checks", policy);
+        Assert.Contains("including other packages", policy);
+        Assert.Contains("PASS|FAIL|NOT_APPLICABLE|NOT_VERIFIED", policy);
+        Assert.Contains("neither satisfies the other", policy);
+        Assert.Contains("before** dispatch", root);
+        Assert.Contains("independently of the fresh local Worker count", root);
+        Assert.Contains("repeat every assigned", root);
+        Assert.Contains("Do not run\nfinal verification in place of a pending checkpoint", root.ReplaceLineEndings("\n"));
+        Assert.Contains("not automatic correction Tasks", drift);
+        Assert.Contains("Standalone invocation keeps", drift);
+    }
+
+    [Theory]
+    [InlineData("codex")]
+    [InlineData("claude")]
     public void FactoryRoot_HasRequiredPackagedReferences(string platform)
     {
         var references = Path.Combine(fixture.MarketplaceRoot, "plugins", platform,

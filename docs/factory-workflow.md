@@ -275,7 +275,8 @@ Supervisor (one user invocation)
        -> Planner #1 -> Worker x3 -> full plan checkpoint
        -> Planner #2 -> Worker x4 -> full plan checkpoint
        -> Planner #3 -> Worker x2 -> full plan checkpoint
-       -> CONTINUE / BATCH_LIMIT (CompletedWorkers = 9)
+       -> optional checkpoint verification (and corrections if required)
+       -> CONTINUE / BATCH_LIMIT (CompletedWorkers = 9, if no corrections)
   -> Factory Root #2 (fresh no-history context)
        -> fresh Planner -> # Done -> final project verification
   -> ... until COMPLETED, NEEDS_INPUT or BLOCKED
@@ -296,7 +297,7 @@ The positive default `max_workers_per_batch = 8` is a minimum
 **rotation target**. All remaining Tasks in a current plan must
 complete even if the count reaches or exceeds the target. Only
 after a fully reconciled plan, trusted normal Worker terminals and closed
-pending checkpoints can Root return `CONTINUE / BATCH_LIMIT`.
+pending checkpoints and any explicitly configured checkpoint verification can Root return `CONTINUE / BATCH_LIMIT`. A failed gate uses normal Planner/Worker correction and rechecking; correction Workers may exceed the target. Pending verification survives interruption independently of the Root-local count. See [configuration](factory-workflow-configuration.md#project-verification).
 For example, with plans of 3, 4 and 2 Tasks and target 8:
 
 ```text

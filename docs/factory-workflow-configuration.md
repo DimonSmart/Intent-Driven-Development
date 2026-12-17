@@ -174,7 +174,34 @@ updated policy without requiring a new plan.
 configuration. It controls verification, not model selection.
 
 Workers run focused task-local checks. After planner `# Done`, Factory applies
-configured final project verification when available.
+configured final project verification when available. Optional `checkpoint`
+checks run only at a completed plan's batch rotation boundary, not mid-plan.
+An absent checkpoint section never inherits `default.use`.
+
+```yaml
+version: 1
+checks:
+  tests:
+    run: dotnet test
+  drift:
+    skill: idd-intent-drift-audit
+  ui:
+    skill: ui-quality-checkpoint
+default:
+  use: [tests]
+checkpoint:
+  use: [drift, ui]
+final:
+  use: [tests, drift, ui]
+```
+
+`skill` names an installed audit Skill (the example UI Skill must be installed
+separately). Skill checks are valid only in explicit checkpoint/final selections,
+not default/direct/subtask. Existing `run` and `instructions` remain supported;
+checkpoint is not enabled by `idd-verification-configure` unless requested.
+The two gates are independent. Failed or unverified checks use the existing
+Planner/Worker correction flow; pending checkpoint obligations survive Continue.
+No migration is needed for existing projects.
 
 ## Temporary state
 
