@@ -92,9 +92,9 @@ and spawns a fresh generic child with that exact path and bounded
 request/phase/baseline/provenance packet. The child reads its entire protocol
 before planning and rejects incomplete packets with `BLOCKED`.
 
-The same fresh Planner protocol accepts either
-`current/request.md` and `current/answers.md` throughout. These carry the
-unchanged original request and chronological exact Q/A as separate inputs.
+The fresh Planner reads the unchanged original request and exact
+chronological Q/A as separate inputs. For a replacement of a rejected Task
+batch, Root adds the specific diagnostic in `# PlannerCorrection`.
 The Planner inspects the repository and relevant current Intent and Engineering,
 with bounded completed summaries only after Workers have started and the
 phase-appropriate verification failure when present. It does not read

@@ -170,14 +170,36 @@ internal static class FactoryNativeEvidence
         var position = 0;
         var workers = 0;
         var done = false;
-        foreach (var child in ordered)
+        var expectsCorrection = false;
+        FactoryBatchTrace.TryParseTerminal(ConfirmedFinalText(root), 3, out var terminal);
+        for (var index = 0; index < ordered.Length; index++)
         {
+            var child = ordered[index];
             var role = FactoryBatchTrace.ParseName(child.Spawn.RequestedTaskName)?.Role;
             if (role == "planner")
             {
                 Assert.Equal(pending.Length, position);
                 Assert.False(done, "Planner ran after confirmed # Done.");
+                var isCorrection = HasCorrection(child);
+                Assert.Equal(expectsCorrection, isCorrection);
+                expectsCorrection = false;
                 var final = ConfirmedFinalText(child.Rollout);
+                if (index + 1 < ordered.Length && HasCorrection(ordered[index + 1]))
+                {
+                    Assert.False(isCorrection, "A rejected batch gets only one correction.");
+                    Assert.Matches(@"(?m)^# Task[ \t]*$", final);
+                    expectsCorrection = true;
+                    continue;
+                }
+
+                if (isCorrection && index + 1 == ordered.Length && terminal?.Status == "BLOCKED" &&
+                    Regex.IsMatch(terminal.Reason, @"\APLANNER_PROTOCOL_INVALID(?!\w)"))
+                {
+                    Assert.NotEqual("# Done", final);
+                    Assert.Equal(workers, terminal.CompletedWorkers);
+                    return workers;
+                }
+
                 if (final == "# Done")
                 {
                     done = true;
@@ -201,10 +223,24 @@ internal static class FactoryNativeEvidence
             }
         }
         Assert.Equal(pending.Length, position);
-        if (FactoryBatchTrace.TryParseTerminal(ConfirmedFinalText(root), 3, out var terminal) &&
-            terminal!.Status == "COMPLETED")
+        if (terminal?.Status == "COMPLETED")
             Assert.True(done, "A completed Root has no confirmed final Planner # Done.");
         return workers;
+    }
+
+    private static bool HasCorrection(Child child)
+    {
+        if (FactoryBatchTrace.ParseName(child.Spawn.RequestedTaskName)?.Role != "planner")
+            return false;
+
+        // A second Planner alone is not evidence that Root rejected a plan.
+        var packet = child.Spawn.Task?.ReplaceLineEndings("\n") ?? "";
+        var headings = Regex.Matches(packet, @"(?m)^# PlannerCorrection[ \t]*$");
+        if (headings.Count == 0)
+            return false;
+        Assert.Single(headings.Cast<Match>());
+        Assert.Matches(@"(?m)^# PlannerCorrection[ \t]*\n[^\n]*\S[^\n]*$", packet);
+        return true;
     }
 
     private static PlannedTask[] ParsePlan(string text)

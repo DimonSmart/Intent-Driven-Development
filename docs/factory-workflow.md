@@ -111,10 +111,12 @@ ENG-0004
 
 Exactly one form is used per Planner invocation. Blank output is invalid.
 A new `# Task` result may contain **1–4** Tasks; a fifth Task makes the
-whole output invalid BEFORE saving a plan or launching a Worker. No
-truncation or automatic retry. Previously saved plans larger than four
-remain eligible for safe continuation. Tasks must stay coherent and
-independently verifiable; no fabricated dependencies or filler work.
+whole output invalid BEFORE saving a plan or launching a Worker. Root does
+not truncate the result. For a confirmed, correctable Task-batch defect, Root
+asks one fresh read-only Planner for a replacement in the same invocation
+and validate it again. Previously saved plans larger than four remain
+eligible for safe continuation. Tasks must stay coherent and independently
+verifiable; no fabricated dependencies or filler work.
 
 Every newly generated task has exactly one `# ExecutionProfile`: `economy`,
 `standard`, or `strong`. Validate new output before saving it. Existing pending

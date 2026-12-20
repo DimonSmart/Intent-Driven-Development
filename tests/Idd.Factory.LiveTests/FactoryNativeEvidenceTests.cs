@@ -35,6 +35,36 @@ public sealed class FactoryNativeEvidenceTests : IDisposable
     }
 
     [Fact]
+    public void CorrectedBatchIsTheOnlyPlanDispatchedToWorkers()
+    {
+        var (root, children) = BuildCorrection();
+        Assert.Equal(1, FactoryNativeEvidence.VerifyPlans(root, children));
+    }
+
+    [Fact]
+    public void InvalidReplacementCanEndWithProtocolBlockAndNoWorkers()
+    {
+        var (root, children) = BuildCorrection("invalid-replacement");
+        Assert.Equal(0, FactoryNativeEvidence.VerifyPlans(root, children));
+    }
+
+    [Theory]
+    [InlineData("missing-diagnostic")]
+    [InlineData("empty-diagnostic")]
+    [InlineData("worker-before-correction")]
+    [InlineData("worker-uses-rejected-plan")]
+    [InlineData("unconfirmed-rejected-planner")]
+    [InlineData("unconfirmed-correction")]
+    [InlineData("second-correction")]
+    [InlineData("false-worker-count")]
+    public void CorrectionDoesNotExcuseUnprovenOrOutOfOrderEvidence(string fault)
+    {
+        var (root, children) = BuildCorrection(fault);
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+            FactoryNativeEvidence.VerifyPlans(root, children));
+    }
+
+    [Fact]
     public void SupervisorCannotSpawnNextRootBeforeConfirmedPreviousWait()
     {
         var (supervisor, roots, _) = Build("overlapping-roots");
@@ -150,6 +180,67 @@ public sealed class FactoryNativeEvidenceTests : IDisposable
         supervisorLines.Add(Message("Factory completed."));
         supervisorLines.Add(Complete());
         return (Read(supervisorId, supervisorLines), roots.ToArray(), children.ToArray());
+    }
+
+    private (CodexRollout Root, CodexRollout[] Children) BuildCorrection(string? fault = null)
+    {
+        Directory.CreateDirectory(_directory);
+        const string rootId = "22222222-0000-4000-8000-000000000001";
+        const string rejected = "# Task\nImplement Step01\n# ExecutionProfile\nstandard";
+        const string replacement = rejected + "\n# TaskRelatedEngineering\nENG-0003";
+        const string marker = "\n# PlannerCorrection\n";
+        const string diagnostic = "Task 1 omits applicable Conditional rule ENG-0003.";
+        var root = new List<string> { Session(rootId, path: "/root/idd_factory_root_b0001") };
+        var children = new List<CodexRollout>();
+
+        void AddChild(string role, int ordinal, string prompt, string final, bool confirmed = true)
+        {
+            var id = $"22222222-0000-4000-8000-{children.Count + 2:000000000000}";
+            var name = $"idd_factory_{role}_b0001_{ordinal:0000}";
+            Spawn(root, "spawn-" + name, name, id, prompt);
+            Wait(root, "wait-" + name, id, confirmed ? "completed" : "running");
+            children.Add(Read(id, [Session(id, rootId, "/root/idd_factory_root_b0001/" + name),
+                Message(final), Complete()]));
+        }
+
+        void AddWorker(string assignment) =>
+            AddChild("worker", 1,
+                "Read installed Worker SKILL.md\n--- Factory worker assignment ---\n" +
+                assignment + "\n--- End Factory worker assignment ---", "Worker finished.");
+
+        AddChild("planner", 1, "Read installed Planner SKILL.md", rejected,
+            fault != "unconfirmed-rejected-planner");
+        if (fault == "worker-before-correction")
+            AddWorker(rejected);
+
+        var correction = "Read installed Planner SKILL.md" + (fault switch
+        {
+            "missing-diagnostic" => "",
+            "empty-diagnostic" => marker + "   ",
+            _ => marker + diagnostic
+        });
+        var blocked = fault is "invalid-replacement" or "second-correction" or "false-worker-count";
+        AddChild("planner", 2, correction, blocked ? rejected : replacement,
+            fault != "unconfirmed-correction");
+        if (fault == "second-correction")
+            AddChild("planner", 3, correction, rejected);
+
+        if (blocked)
+        {
+            var claimedWorkers = fault == "false-worker-count" ? 1 : 0;
+            root.Add(Message($"Status: BLOCKED\nCompletedWorkers: {claimedWorkers}\n" +
+                "Reason: PLANNER_PROTOCOL_INVALID: " + diagnostic));
+        }
+        else
+        {
+            if (fault != "worker-before-correction")
+                AddWorker(fault == "worker-uses-rejected-plan" ? rejected : replacement);
+            AddChild("planner", 3, "Read installed Planner SKILL.md", "# Done");
+            root.Add(Message("Status: COMPLETED\nCompletedWorkers: 1\nReason: DONE"));
+        }
+
+        root.Add(Complete());
+        return (Read(rootId, root), children.ToArray());
     }
 
     private CodexRollout Read(string id, IEnumerable<string> lines)
