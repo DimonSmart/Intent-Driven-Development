@@ -261,8 +261,10 @@ the imported result; the import skill's own contract owns these checks.
 
 Typical sources include requirements, specifications, ADRs, public contracts,
 normative technical-design material, documented engineering conventions,
-research notes, product documentation, relevant acceptance tests, and confirmed
-operational behavior.
+research notes, product documentation, customer interviews, meeting transcripts,
+chat logs, conversation notes, relevant acceptance tests, and confirmed operational
+behavior. The importer owns conversational-source authority and reconciliation;
+unconfirmed fragments do not make independent established decisions unusable.
 
 Import is a migration of meaning. It may create or update Engineering Rules only
 for explicit durable decisions already established by the supplied source. It

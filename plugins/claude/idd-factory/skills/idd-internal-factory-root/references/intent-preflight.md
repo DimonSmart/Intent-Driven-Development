@@ -323,12 +323,11 @@ The full unchanged request, original baseline and provenance are persisted in cu
 
 The initial Planner is the ordinary read-only Factory Planner with three
 normal `# Task`, `# Question`, and `# Done` outcomes and a distinct
-diagnostic `BLOCKED` failure form (`BLOCKED` followed by one nonempty
-`Reason:` line). A valid Planner `BLOCKED`, malformed output or
-unconfirmed native child terminal result stops Root with a precise existing
-`Status: BLOCKED` diagnostic, preserving current, without inventing a question or plan or automatically retrying. Only a genuine
-`# Question` can initiate saved Q/A. A valid single Question before first accepted Task batch remains in `current/question.md`; record exact
-chronological Q/A in `current/answers.md`. Classify the whole base request
+diagnostic `BLOCKED` failure form. Root handles validation, any bounded
+correction and terminal failure under its **Planner outcomes** contract.
+Only a genuine `# Question` can initiate saved Q/A. Before the first accepted
+Task batch, save a valid single Question in `current/question.md` and record
+exact chronological Q/A in `current/answers.md`. Classify the whole base request
 plus every applicable clarification, not the last answer alone. Before any new
 durable mutation, repeat request-level blocker checks, including conflicts and
 the original requested scope. The pre-initialization no-write rule does not remove current on a later answer blocker. Answers do not implicitly relax `intent-preserving`

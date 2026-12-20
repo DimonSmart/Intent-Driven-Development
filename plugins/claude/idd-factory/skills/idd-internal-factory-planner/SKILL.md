@@ -37,6 +37,11 @@ verified phase-specific baseline/provenance; and optional bounded completed
 and verification-failure summaries. Never require active-only files during
 preparation. Completed summaries are context, not proof.
 
+If the packet includes `# PlannerCorrection`, use that diagnostic to
+recheck the affected Tasks against current evidence. Return one complete
+normal outcome, not a patch to the rejected batch. Do not add a referenced
+Rule blindly; establish applicability or choose a compliant approach.
+
 Discover selectively:
 `.idd/intent/README.md` -> `INDEX.md` -> relevant current IDD documents;
 if Engineering exists, mechanically validate it and use

@@ -159,7 +159,7 @@ completion from missing or incomplete files.
 
 After durable coverage, invoke the initial Planner inside current. Save exact Question/Q&A; Done triggers final verification; BLOCKED preserves state. Before accepting the first Task batch, record its acceptance in the existing bounded provenance checkpoint together with the validated plan evidence. This is authorization history, not a new lifecycle marker. Recover it conservatively after interruption; missing plan alone never reopens initial Engineering authority.
 
-Validate the entire correlated native terminal against the Planner protocol. Require 1–4 complete new Tasks, valid ExecutionProfiles, current IDs and freshness; never truncate or retry invalid output. Longer legacy saved plans remain resumable.
+Apply **Planner outcomes** to the initial Planner as to every later Planner.
 
 ## Per-Root worker checkpoint target and safe plan boundary
 
@@ -435,11 +435,28 @@ terminal result: 1–4 valid new Tasks (with ExecutionProfile and current
 Intent/Conditional Engineering IDs), one Question, Done, or diagnostic
 `BLOCKED`. Legacy saved plans with more than four Tasks remain resumable.
 
-A Planner BLOCKED maps to `PLANNER_BLOCKED`; malformed, empty, mixed,
-incomplete or oversized output to `PLANNER_PROTOCOL_INVALID`; unconfirmed
-child/writer termination to `CHILD_UNCONFIRMED`. Preserve phase and pending
-Task, do not truncate, repair or retry automatically. Only an actual
-Question triggers saved exact Q&A; Done triggers project verification.
+Before accepting any Task batch, validate it in full, including scope,
+freshness and required references. If the confirmed Planner response proposes
+Tasks and has a concrete, correctable defect (for example a missing applicable
+Conditional Rule), reject the whole batch. Do not save it, start a Worker from
+it, truncate it, or patch it in Root.
+
+Request **one** replacement for that rejected batch in this Root; never
+request a second replacement for the same batch.
+Spawn a fresh read-only Planner with the same phase/request packet and one
+additional section, `# PlannerCorrection`, followed by a single nonempty line
+describing the specific defect and affected Tasks or IDs. Do not copy the
+rejected response or transcript. Validate the new complete response under
+the same contract. This correction does not change request, baseline,
+provenance, or Worker count and creates no persisted retry state.
+
+Return `PLANNER_PROTOCOL_INVALID` with the concrete diagnostic if the
+replacement is invalid or if the original invalid response is not eligible
+for correction. Explicit Planner BLOCKED maps to `PLANNER_BLOCKED`;
+unconfirmed child/writer termination maps to `CHILD_UNCONFIRMED`. Preserve
+phase and pending work; do not retry either failure or an environment or
+prerequisite failure. Only an actual Question triggers saved exact Q&A;
+Done triggers project verification.
 
 ## Project verification and completion
 
