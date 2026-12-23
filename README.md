@@ -1,18 +1,22 @@
 # Intent-Driven Development
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/DimonSmart/Intent-Driven-Development/v2.0.119/docs/assets/idd-thought-experiment.png" alt="Intent-Driven Development thought experiment: delete the implementation, keep only the intent, and rebuild the product" />
+  <img src="https://raw.githubusercontent.com/DimonSmart/Intent-Driven-Development/v2.0.120/docs/assets/idd-thought-experiment.png" alt="Intent-Driven Development thought experiment: delete the implementation, keep only the intent, and rebuild the product" />
 </p>
 
 <p align="center">
   <strong>Durable product intent for disposable implementations.</strong>
 </p>
 
+**Install with your agent:** send it [this repository URL](https://github.com/DimonSmart/Intent-Driven-Development)
+and say “Install IDD.” No additional prompt is needed.
+[Installation instructions for agents](#installation-instructions-for-agents) · [Manual setup](#quick-start)
+
 [**Explore the interactive IDD diagrams**](https://dimonsmart.github.io/Intent-Driven-Development/) — Overview, Intent Lifecycle, Factory Execution, and Quality & Conformance.
 
 ## COSMIC Functional Size Measurement
 
-The read-only `idd-intent-cosmic` command estimates functional size from current `.idd/intent/` using COSMIC v5.0 E/X/R/W. Approximate sizing is the default: use logical implications and minimal conventional assumptions, group owner-defined processes by functional area, and return a compact Markdown report with CFP and indicative person-hours (default 3 hours/CFP, illustrative; user rate overrides). Strict evidence-only measurement is available on request. Internal links do not increase CFP; incomplete scope is labeled as an assessed subtotal. Native agents, hierarchical reduction and reusable external numbered Markdown extraction packets are optional scaling tools, not prerequisites. Reused packets disclose unverified freshness; explicit refresh/clear is supported. Assumptions never modify Product Intent. See [usage, examples and limitations](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/cosmic-functional-size.md).
+The read-only `idd-intent-cosmic` command estimates functional size from current `.idd/intent/` using COSMIC v5.0 E/X/R/W. Approximate sizing is the default: use logical implications and minimal conventional assumptions, group owner-defined processes by functional area, and return a compact Markdown report with CFP and indicative person-hours (default 3 hours/CFP, illustrative; user rate overrides). Strict evidence-only measurement is available on request. Internal links do not increase CFP; incomplete scope is labeled as an assessed subtotal. Native agents, hierarchical reduction and reusable external numbered Markdown extraction packets are optional scaling tools, not prerequisites. Reused packets disclose unverified freshness; explicit refresh/clear is supported. Assumptions never modify Product Intent. See [usage, examples and limitations](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/cosmic-functional-size.md).
 
 ## What Is Intent-Driven Development?
 
@@ -38,7 +42,7 @@ IDD organizes product knowledge so the answer can move closer to **yes**.
 
 IDD is used in substantial public projects, not only small examples. **[CSharpFar](https://github.com/DimonSmart/CSharpFar)** includes a custom terminal window and UI subsystem, dual-panel file management, remote providers, and extensive behavior specifications. **[CSharpGit](https://github.com/DimonSmart/CSharpGit)** applies durable Intent to a cross-platform Git desktop client with history editing, repository-state coordination, and platform-specific presentation concerns.
 
-[Explore the Real-world IDD Showcase](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/real-world-showcase.md) for real demos, measured source-code scope, and direct links to the projects' current Intent documents.
+[Explore the Real-world IDD Showcase](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/real-world-showcase.md) for real demos, measured source-code scope, and direct links to the projects' current Intent documents.
 
 ## Core Intent Plugin and Optional Factory
 
@@ -91,7 +95,7 @@ invoke `/idd-intent-estimate` in Claude Code and select the installed
 are supported; the command's visibility depends on the host/version. Scope can
 be limited to a product area or specific IDD IDs. No Factory plugin is required.
 
-See [Business Complexity Assessment](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/business-complexity-assessment.md)
+See [Business Complexity Assessment](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/business-complexity-assessment.md)
 for report interpretation, COSMIC boundaries, examples and limitations.
 
 ## Visual Intent discovery
@@ -113,13 +117,41 @@ The brainstorm alone does not write Product Intent; confirmed handoffs can be
 saved separately without restarting discovery.
 
 Branch development and local validation are documented in
-[Testing plugins locally](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/local-plugin-development.md).
+[Testing plugins locally](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/local-plugin-development.md).
 Windows Codex users can switch between published and local IDD using
 `scripts/Switch-Idd-Codex.bat published` or `scripts/Switch-Idd-Codex.bat local`.
 
 ## Quick Start
 
 Install the core `idd-intent` plugin. For complex, multi-step implementation tasks, you can also install the optional `idd-factory` plugin.
+
+### Installation instructions for agents
+
+If the user asks you to install IDD and gives you this repository URL, use
+this procedure. Perform the installation through the current agent host
+rather than merely returning commands, whenever its capabilities and the
+user's authorization allow it.
+
+1. Identify the **active host** and its plugin-installation mechanism. Use
+   the corresponding instructions below (Claude Code, Codex, or portable
+   Agent Plugins). The published source is the `marketplace` branch of
+   `DimonSmart/Intent-Driven-Development`, not `main`.
+2. Inspect existing plugin registrations. Install and enable `idd-intent`
+   by default. Install `idd-factory` only if requested; it needs the
+   matching Intent version. If the requested installation is already
+   enabled and current, report that instead of reinstalling.
+3. Use the host's supported installation mechanism. Preserve existing
+   agent configuration and the target repository. Do not copy IDD
+   instructions into the target project as a substitute for installing.
+   If a command or permission is unavailable, state exactly what the user
+   must do; do not claim installation succeeded.
+4. Verify the installed and enabled plugin(s), their versions and skill
+   resources. See [Verify Installation](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/verify-installation.md).
+   Report the result and whether the user must start a fresh agent session
+   to load the skills. Do not claim runtime compatibility from a download alone.
+
+Installation does not initialize the current repository. Run
+`idd-project-init` only when the user asks to set up IDD in that project.
 
 ### Claude Code
 
@@ -141,6 +173,35 @@ codex plugin add idd-intent@intent-driven-development
 codex plugin add idd-factory@intent-driven-development
 ```
 
+### Portable Agent Plugins
+
+Clients supporting the [Agent Plugins](https://agent-plugins.org/) standard can
+install the following complete package directories from the published
+`marketplace` branch of
+`https://github.com/DimonSmart/Intent-Driven-Development.git`:
+
+| Plugin | Directory |
+| --- | --- |
+| [IDD Intent](https://github.com/DimonSmart/Intent-Driven-Development/tree/marketplace/plugins/agent-plugins/idd-intent) | `plugins/agent-plugins/idd-intent` |
+| [IDD Factory](https://github.com/DimonSmart/Intent-Driven-Development/tree/marketplace/plugins/agent-plugins/idd-factory) | `plugins/agent-plugins/idd-factory` |
+
+Use the host's install-from-repository/folder feature. If it requires a local
+folder, obtain the published branch once in the host's managed plugin storage
+(outside the target project) and select these directories. For hosts needing a
+checkout, clone `https://github.com/DimonSmart/Intent-Driven-Development.git`
+with `--branch marketplace --depth 1`. Retain the complete package rather than
+copying individual `SKILL.md` files. They include root `plugin.json`
+manifests (Agent Plugins 1.1.0), standard Agent Skills, references and assets.
+Use the same published version of both plugins when installing Factory.
+
+The package standard does not define a universal installation command or
+guarantee every host can execute every workflow. Hosts must support the relevant
+workspace operations and IDD's invocation/exposure policy
+(the string keys `idd.invocation` and `idd.exposure` in the skill front matter
+`metadata` map).
+Factory additionally requires fresh native nested agents and blocking terminal
+waits. Existing Codex and Claude marketplace commands remain unchanged.
+
 **Factory setup:** Install `idd-intent` and optional `idd-factory` from the
 Marketplace, then start a new Codex or Claude session to load the current
 Skills. No registration of custom Planner/Worker types, TOML copying or
@@ -149,7 +210,7 @@ children, which read their internal Skills from the same installed Factory
 package. Native child creation, fresh context, access to installed files,
 blocking wait and safe cancellation still need host support. The absence of
 `agent_type` in Codex Desktop is not itself a blocker. See
-[Factory installation and capabilities](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/factory-native-agent-installation.md).
+[Factory installation and capabilities](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/factory-native-agent-installation.md).
 
 Questions about IDD itself can be addressed at any time by manually invoking `idd-help`. Use it to ask how the methodology works, why a workflow is chosen, what a skill does, or how a particular IDD rule should be interpreted.
 
@@ -198,44 +259,44 @@ model invocation. Codex retains all registered skills and implicit invocation;
 its current skill metadata has no equivalent guaranteed user-menu visibility
 control. Hiding a command does not change manual-only invocation restrictions.
 Describe the outcome and scope instead of invoking hidden Claude skills
-directly. See [IDD Use Cases](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/using-idd.md) for examples.
+directly. See [IDD Use Cases](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/using-idd.md) for examples.
 
 ## Update an Existing Installation
 
-Already have `idd-intent` or `idd-factory` installed? Follow [Updating IDD](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/updating-idd.md) to refresh the marketplace, update or reinstall the plugins, verify the installed versions, and load them in a new session.
+Already have `idd-intent` or `idd-factory` installed? Follow [Updating IDD](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/updating-idd.md) to refresh the marketplace, update or reinstall the plugins, verify the installed versions, and load them in a new session.
 
-Updating the plugin does not automatically migrate project-owned intent documents. Review [Updates and Breaking Changes](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/updates-and-breaking-changes.md) for repository migration instructions.
+Updating the plugin does not automatically migrate project-owned intent documents. Review [Updates and Breaking Changes](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/updates-and-breaking-changes.md) for repository migration instructions.
 
 ## Use Cases
 
-Open [IDD Use Cases](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/using-idd.md) when you need to decide what to do next. It covers existing and new projects, product changes, implementation-only work, audits, verification, Factory, installation checks, updates, and deliberate IDD bypass.
+Open [IDD Use Cases](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/using-idd.md) when you need to decide what to do next. It covers existing and new projects, product changes, implementation-only work, audits, verification, Factory, installation checks, updates, and deliberate IDD bypass.
 
 ## Updates and Breaking Changes
 
-Release-specific migration instructions are maintained on the dedicated [Updates and Breaking Changes](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/updates-and-breaking-changes.md) page.
+Release-specific migration instructions are maintained on the dedicated [Updates and Breaking Changes](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/updates-and-breaking-changes.md) page.
 
 ## Documentation
 
-- [Business Complexity Assessment](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/business-complexity-assessment.md)
-- [Real-world IDD Showcase](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/real-world-showcase.md)
-- [IDD Use Cases](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/using-idd.md)
-- [Engineering Guardrails](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/engineering-guardrails.md)
-- [Verify Installation](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/verify-installation.md)
-- [Updating IDD](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/updating-idd.md)
-- [Updates and Breaking Changes](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/updates-and-breaking-changes.md)
-- [Factory Workflow](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/factory-workflow.md)
-- [Factory Native Agent Installation & Limitations](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/factory-native-agent-installation.md)
-- [Factory Workflow Configuration](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/factory-workflow-configuration.md)
-- [Existing Project Guide](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/existing-project.md)
-- [New Project Guide](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/new-project.md)
-- [Methodology](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/methodology.md)
-- [Interactive IDD Overview](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/diagram/README.md)
-- [Factory Skills Reference](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/factory-skills.md)
-- [Factory Token Efficiency & Benchmarking](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/factory-token-efficiency.md)
+- [Business Complexity Assessment](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/business-complexity-assessment.md)
+- [Real-world IDD Showcase](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/real-world-showcase.md)
+- [IDD Use Cases](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/using-idd.md)
+- [Engineering Guardrails](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/engineering-guardrails.md)
+- [Verify Installation](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/verify-installation.md)
+- [Updating IDD](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/updating-idd.md)
+- [Updates and Breaking Changes](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/updates-and-breaking-changes.md)
+- [Factory Workflow](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/factory-workflow.md)
+- [Factory Native Agent Installation & Limitations](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/factory-native-agent-installation.md)
+- [Factory Workflow Configuration](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/factory-workflow-configuration.md)
+- [Existing Project Guide](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/existing-project.md)
+- [New Project Guide](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/new-project.md)
+- [Methodology](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/methodology.md)
+- [Interactive IDD Overview](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/diagram/README.md)
+- [Factory Skills Reference](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/factory-skills.md)
+- [Factory Token Efficiency & Benchmarking](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/factory-token-efficiency.md)
 
 ### For contributors and maintainers
 
-- [Project Maintenance](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.119/docs/project-maintenance.md)
+- [Project Maintenance](https://github.com/DimonSmart/Intent-Driven-Development/blob/v2.0.120/docs/project-maintenance.md)
 
 ## License
 

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "idd-intent",
+  "version": "2.0.120",
+  "displayName": "IDD Intent",
+  "description": "Durable product intent plus optional project-owned Engineering Guardrails for Intent-Driven Development.",
+  "author": {
+    "name": "DimonSmart"
+  },
+  "repository": "https://github.com/DimonSmart/Intent-Driven-Development",
+  "license": "MIT"
+}

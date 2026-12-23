@@ -16,6 +16,7 @@ The workflow also makes the repository's use of IDD visible to the active Coding
 ```text
 Codex        AGENTS.md
 Claude Code  CLAUDE.md
+Other hosts  Native project instruction file (AGENTS.md when unspecified)
 ```
 
 The agent performing this workflow must edit that file directly. Do not implement this behavior through generator code, a CLI helper, an installation hook, or runtime application code.
@@ -39,7 +40,9 @@ handoff begins only after explicit user consent.
 Use the repository-root instruction file for the active platform:
 
 - Codex: `AGENTS.md`;
-- Claude Code: `CLAUDE.md`.
+- Claude Code: `CLAUDE.md`;
+- other compatible Coding Agents: their native project instruction file, or
+  `AGENTS.md` when no host-specific file is defined.
 
 Create or update only the file for the active Coding Agent. Do not create both files merely for symmetry.
 

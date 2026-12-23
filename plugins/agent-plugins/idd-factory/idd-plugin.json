@@ -1,0 +1,16 @@
+{
+  "version": "2.0.120",
+  "platform": "agent-plugins",
+  "dependencies": [
+    "idd-intent"
+  ],
+  "roles": [],
+  "roleDefinitions": [],
+  "assets": [
+    {
+      "source": "src/canonical/project-files/factory",
+      "destination": ".idd/factory"
+    }
+  ],
+  "canonicalSource": "src/canonical"
+}
