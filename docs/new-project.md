@@ -30,19 +30,10 @@ Create the repository with only the normal files needed by the chosen technology
 
 ## 3. Install IDD
 
-Claude Code:
-
-```bash
-claude plugin marketplace add DimonSmart/Intent-Driven-Development@marketplace
-claude plugin install idd-intent@intent-driven-development
-```
-
-Codex:
-
-```bash
-codex plugin marketplace add DimonSmart/Intent-Driven-Development --ref marketplace
-codex plugin add idd-intent@intent-driven-development
-```
+Follow the [README Quick Start](../README.md#quick-start) for your current
+agent host, or ask your coding agent to install IDD using the request provided
+there. Install the standalone Intent plugin first; Factory is optional.
+Verify installation in a new session before initializing the repository.
 
 ## 4. Initialize IDD
 

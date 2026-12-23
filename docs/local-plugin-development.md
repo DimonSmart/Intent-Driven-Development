@@ -1,7 +1,7 @@
 # Test an unpublished IDD plugin branch locally
 
 IDD stores canonical skills in `src/canonical/` and generates native Claude
-and Codex plugin packages into the Git-ignored `artifacts/marketplace/`
+and Codex plugin packages, plus portable Agent Plugins packages, into the Git-ignored `artifacts/marketplace/`
 directory. A Git branch is **not** itself a packaged plugin marketplace.
 These steps work without a PR or a marketplace-branch publication.
 
@@ -77,6 +77,8 @@ artifacts/marketplace/
   .agents/plugins/marketplace.json
   plugins/claude/idd-intent/
   plugins/codex/idd-intent/
+  plugins/agent-plugins/idd-intent/plugin.json
+  plugins/agent-plugins/idd-factory/plugin.json
 ```
 
 Regenerate after editing any canonical skill, reference, metadata or manifest.

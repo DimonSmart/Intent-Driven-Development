@@ -4,7 +4,8 @@ This page is for contributors and release maintainers. User-facing installation 
 
 ## Distribution Model
 
-IDD publishes native plugin marketplaces for Claude Code and Codex.
+IDD publishes native plugin marketplaces for Claude Code and Codex, plus
+portable Agent Plugins 1.1.0 packages on the same marketplace branch.
 
 The public product has two explicit plugins:
 
@@ -28,6 +29,7 @@ src/canonical/plugins/            canonical public plugin composition
 src/canonical/skills/             platform-neutral skill bodies and metadata
 src/adapters/claude/              Claude adapter configuration
 src/adapters/codex/               Codex adapter configuration
+src/adapters/agent-plugins/        portable Agent Plugins packaging configuration
 tools/generate/                   canonical model to native marketplace generator
 tests/Idd.Generation.Tests/       generated marketplace and generator contracts
 scripts/Check.ps1                 Fast / Live / Release validation entry point
@@ -152,7 +154,16 @@ plugins/claude/idd-intent
 plugins/claude/idd-factory
 plugins/codex/idd-intent
 plugins/codex/idd-factory
+plugins/agent-plugins/idd-intent/plugin.json
+plugins/agent-plugins/idd-factory/plugin.json
 ```
+
+The portable packages use root `plugin.json` and fixed `skills/` directories
+with all canonical resources. No portable marketplace manifest is invented;
+the package format leaves distribution and installation to the host. The
+existing release job validates and publishes all generated package directories
+together. The standard manifest declares package identity; IDD-specific
+invocation/exposure metadata stays with each skill.
 
 Claude marketplace rename metadata maps the legacy `idd-core` and unified `idd` names to `idd-intent`. `idd-factory` keeps its existing public name.
 

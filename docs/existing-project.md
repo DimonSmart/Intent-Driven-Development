@@ -12,19 +12,10 @@ small current model of durable product truth under `.idd/intent/`.
 
 ## 1. Install IDD
 
-Claude Code:
-
-```bash
-claude plugin marketplace add DimonSmart/Intent-Driven-Development@marketplace
-claude plugin install idd-intent@intent-driven-development
-```
-
-Codex:
-
-```bash
-codex plugin marketplace add DimonSmart/Intent-Driven-Development --ref marketplace
-codex plugin add idd-intent@intent-driven-development
-```
+Follow the [README Quick Start](../README.md#quick-start) for your current
+agent host, or ask your coding agent to install IDD using the request provided
+there. Install the standalone Intent plugin first; Factory is optional.
+Verify installation in a new session before initializing the repository.
 
 ## 2. Initialize the Repository
 
@@ -42,7 +33,8 @@ This creates the minimal project-owned IDD structure:
 ```
 
 It also adds one small managed IDD section to `AGENTS.md` for Codex or
-`CLAUDE.md` for Claude Code while preserving unrelated project instructions.
+`CLAUDE.md` for Claude Code (or the native project instruction file for another
+compatible host), while preserving unrelated project instructions.
 
 Initialization does not create an empty `GLOSSARY.md`. The optional glossary is
 created only later through explicit `idd-glossary-build` work.

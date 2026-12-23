@@ -38,6 +38,21 @@ is required to claim live behavior; a generated file or `task_name` is not
 proof. Older custom-agent TOML files do not need to be removed.
 See [Factory installation](factory-native-agent-installation.md).
 
+## Portable Agent Plugins
+
+Use the active host's installed-plugin view or equivalent inspection. Confirm
+that `idd-intent` is enabled, that the installed root `plugin.json` declares
+Agent Plugins 1.1.0, and that its version matches the published package. Check
+that `skills/idd-help/SKILL.md`, `skills/idd-help/references/methodology.md`
+and `skills/idd-project-init/assets/bootstrap/.idd/intent/INDEX.md` are accessible.
+If Factory was requested, verify both installed plugins have the same version
+and that the host provides the native child capabilities described above.
+
+Start a new session and explicitly invoke `idd-help` with an IDD question.
+Where the host provides traces, verify that it actually loads the installed
+skill and relevant reference. A downloaded package or plausible model answer
+alone does not prove installation or runtime compatibility.
+
 ## Verify Clarify and Brainstorm
 
 Inspect the installed `idd-intent` plugin and confirm that both `skills/idd-intent-clarify/SKILL.md` and `skills/idd-intent-brainstorm/SKILL.md` exist. The latter must also contain `references/brainstorm-method.md` on Codex and Claude Code. These are optional read-only automatic workflows, not additional marketplace plugins. In a fresh session, ask the agent to classify a narrow ambiguous Product requirement (Clarify) and a request for fundamentally different product strategies (Brainstorm), without execution. Clear approved requirements should still route directly to `idd-intent-change`.
@@ -64,4 +79,4 @@ Return to the [README Quick Start](../README.md#quick-start) and repeat the mark
 
 When the marketplace exists but the plugin version is stale, follow [Updating IDD](updating-idd.md).
 
-Start a new Claude Code or Codex session after installation or update so the installed skills and instructions are loaded cleanly.
+Start a new agent session after installation or update so the installed skills and instructions are loaded cleanly.

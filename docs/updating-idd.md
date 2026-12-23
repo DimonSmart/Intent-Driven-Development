@@ -61,11 +61,19 @@ custom-agent files from old versions are left untouched and are not used by
 Factory. Check [Factory installation](factory-native-agent-installation.md)
 for the host capabilities required for ordinary generic child execution.
 
+## Portable Agent Plugins
+
+Use your host's update or reinstall operation with the same package directories
+on the published `marketplace` branch (see [Quick Start](../README.md#quick-start)).
+Refresh both plugins together if Factory is installed. Preserve the full package,
+verify the manifest version in your host's installed registry and open a fresh
+session. Do not reinitialize or rewrite project-owned IDD documents.
+
 ## After Updating
 
 1. Review [Updates and Breaking Changes](updates-and-breaking-changes.md) and apply any relevant project migrations.
 2. Check the installed versions using [Verify Installation](verify-installation.md).
-3. Start a new Claude Code or Codex session so the updated skills and instructions are loaded cleanly.
+3. Start a new session in your agent host so the updated skills and instructions are loaded cleanly.
 
 Repositories that already use IDD do not need to run `idd-project-init` again. Project-owned intent remains in the repository, while the installed plugin provides the updated workflows.
 

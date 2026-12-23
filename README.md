@@ -121,6 +121,31 @@ Windows Codex users can switch between published and local IDD using
 
 Install the core `idd-intent` plugin. For complex, multi-step implementation tasks, you can also install the optional `idd-factory` plugin.
 
+### Let your coding agent install IDD
+
+You can give your agent this request instead of running installation commands
+yourself:
+
+```text
+Install IDD Intent from https://github.com/DimonSmart/Intent-Driven-Development.
+Follow its README Quick Start for the current agent host. Install the plugin,
+verify it is available, and tell me if a new session is required.
+Do not initialize or modify this project yet.
+```
+
+For agent-driven installation, detect the active host and use its supported
+plugin installer (see the native commands below). Use the published
+`marketplace` branch, not the source branch. Check for an existing installation
+before adding or updating it. Install `idd-intent` by default; add
+`idd-factory` only when requested. A Factory request requires both plugins
+at matching versions. Do not copy plugin files into the project or simulate
+an installed skill by pasting its Markdown into the conversation.
+
+Verify the registered plugin and its version using the host's supported
+inspection tools, then start a new session when needed. If the host cannot
+install plugins, report what it supports instead of claiming success.
+Installation is separate from project initialization.
+
 ### Claude Code
 
 ```bash
@@ -144,17 +169,27 @@ codex plugin add idd-factory@intent-driven-development
 ### Portable Agent Plugins
 
 Clients supporting the [Agent Plugins](https://agent-plugins.org/) standard can
-install `idd-intent` and optionally `idd-factory` from the generated
-`marketplace` branch, under `plugins/agent-plugins/idd-intent` and
-`plugins/agent-plugins/idd-factory`. These directories include root
-`plugin.json` manifests (schema 1.1.0), standard Agent Skills, references
-and assets. Install the same version of both packages when using Factory.
+install the following complete package directories from the published
+`marketplace` branch of
+`https://github.com/DimonSmart/Intent-Driven-Development.git`:
 
-The package format does not standardize marketplace installation or guarantee
-that a client supports every workflow. A client must provide the relevant
-workspace operations and enforce IDD skill invocation/exposure; Factory also
-requires native nested child execution and blocking terminal waits.
-Existing Codex and Claude marketplace commands remain unchanged.
+| Plugin | Directory |
+| --- | --- |
+| [IDD Intent](https://github.com/DimonSmart/Intent-Driven-Development/tree/marketplace/plugins/agent-plugins/idd-intent) | `plugins/agent-plugins/idd-intent` |
+| [IDD Factory](https://github.com/DimonSmart/Intent-Driven-Development/tree/marketplace/plugins/agent-plugins/idd-factory) | `plugins/agent-plugins/idd-factory` |
+
+Use the host's install-from-repository/folder feature. If it requires a local
+folder, obtain the published branch once and select these directories; do not
+copy only the individual `SKILL.md` files. They include root `plugin.json`
+manifests (Agent Plugins 1.1.0), standard Agent Skills, references and assets.
+Use the same published version of both plugins when installing Factory.
+
+The package standard does not define a universal installation command or
+guarantee every host can execute every workflow. Hosts must support the relevant
+workspace operations and IDD's invocation/exposure policy
+(`metadata.idd.invocation`, `metadata.idd.exposure` in skill front matter).
+Factory additionally requires fresh native nested agents and blocking terminal
+waits. Existing Codex and Claude marketplace commands remain unchanged.
 
 **Factory setup:** Install `idd-intent` and optional `idd-factory` from the
 Marketplace, then start a new Codex or Claude session to load the current
