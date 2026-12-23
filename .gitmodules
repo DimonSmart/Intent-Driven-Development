@@ -1,3 +1,0 @@
-[submodule "agent-trace"]
-    path = agent-trace
-    url = https://github.com/DimonSmart/CodexTrace.git

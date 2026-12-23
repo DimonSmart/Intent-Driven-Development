@@ -1,7 +1,0 @@
-{
-  "codingAgent": "claude",
-  "entryPoint": "CLAUDE.md",
-  "skillsRoot": "skills",
-  "supportsSkills": true,
-  "supportsManualOnlySkills": true
-}
