@@ -66,7 +66,9 @@ internal sealed class Generator(RepositoryLayout layout)
         IReadOnlyDictionary<string, SkillDescription> skillDescriptions,
         string version)
     {
-        var files = new List<GeneratedFile> { platformAdapter.BuildMarketplaceFile(pluginManifest, version) };
+        var files = new List<GeneratedFile>();
+        if (platformAdapter.BuildMarketplaceFile(pluginManifest, version) is { } marketplaceFile)
+            files.Add(marketplaceFile);
 
         foreach (var (pluginName, plugin) in pluginManifest.Plugins.OrderBy(item => item.Key, StringComparer.Ordinal))
         {

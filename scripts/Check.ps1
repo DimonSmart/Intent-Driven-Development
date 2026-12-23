@@ -267,7 +267,9 @@ function Assert-PublishLayout {
         "artifacts/marketplace/plugins/claude/idd-intent",
         "artifacts/marketplace/plugins/claude/idd-factory",
         "artifacts/marketplace/plugins/codex/idd-intent",
-        "artifacts/marketplace/plugins/codex/idd-factory"
+        "artifacts/marketplace/plugins/codex/idd-factory",
+        "artifacts/marketplace/plugins/agent-plugins/idd-intent/plugin.json",
+        "artifacts/marketplace/plugins/agent-plugins/idd-factory/plugin.json"
     )
     foreach ($path in $required) {
         if (-not (Test-Path -LiteralPath (Join-Path $repoRoot $path))) {

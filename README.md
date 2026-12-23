@@ -141,6 +141,21 @@ codex plugin add idd-intent@intent-driven-development
 codex plugin add idd-factory@intent-driven-development
 ```
 
+### Portable Agent Plugins
+
+Clients supporting the [Agent Plugins](https://agent-plugins.org/) standard can
+install `idd-intent` and optionally `idd-factory` from the generated
+`marketplace` branch, under `plugins/agent-plugins/idd-intent` and
+`plugins/agent-plugins/idd-factory`. These directories include root
+`plugin.json` manifests (schema 1.1.0), standard Agent Skills, references
+and assets. Install the same version of both packages when using Factory.
+
+The package format does not standardize marketplace installation or guarantee
+that a client supports every workflow. A client must provide the relevant
+workspace operations and enforce IDD skill invocation/exposure; Factory also
+requires native nested child execution and blocking terminal waits.
+Existing Codex and Claude marketplace commands remain unchanged.
+
 **Factory setup:** Install `idd-intent` and optional `idd-factory` from the
 Marketplace, then start a new Codex or Claude session to load the current
 Skills. No registration of custom Planner/Worker types, TOML copying or

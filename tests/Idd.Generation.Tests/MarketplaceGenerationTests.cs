@@ -64,7 +64,9 @@ public sealed class MarketplaceGenerationTests(GenerationFixture fixture)
             "plugins/claude/idd-intent",
             "plugins/claude/idd-factory",
             "plugins/codex/idd-intent",
-            "plugins/codex/idd-factory"
+            "plugins/codex/idd-factory",
+            "plugins/agent-plugins/idd-intent/plugin.json",
+            "plugins/agent-plugins/idd-factory/plugin.json"
         })
         {
             var fullPath = Path.Combine(fixture.MarketplaceRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));

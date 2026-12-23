@@ -9,7 +9,7 @@ internal abstract class PlatformPluginBuilder : IPlatformAdapter
     protected const string RepositoryUrl = "https://github.com/DimonSmart/Intent-Driven-Development";
     protected const string AuthorName = "DimonSmart";
 
-    public abstract GeneratedFile BuildMarketplaceFile(PluginManifest manifest, string version);
+    public abstract GeneratedFile? BuildMarketplaceFile(PluginManifest manifest, string version);
 
     public virtual IReadOnlyList<GeneratedFile> BuildPluginFiles(
         AdapterDefinition adapterDefinition,
@@ -249,6 +249,7 @@ internal abstract class PlatformPluginBuilder : IPlatformAdapter
         pluginName switch
         {
             "idd-core" => "IDD Core",
+            "idd-intent" => "IDD Intent",
             "idd-factory" => "IDD Factory",
             _ => pluginName
         };

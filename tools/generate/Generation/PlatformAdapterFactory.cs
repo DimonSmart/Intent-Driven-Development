@@ -5,6 +5,7 @@ internal static class PlatformAdapterFactory
         {
             "claude" => new ClaudePlatformAdapter(),
             "codex" => new CodexPlatformAdapter(),
+            "agent-plugins" => new AgentPluginsPlatformAdapter(),
             _ => throw new InvalidOperationException($"Unsupported platform adapter: {platform}")
         };
 }

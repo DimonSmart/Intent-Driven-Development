@@ -98,7 +98,7 @@ public sealed class CanonicalGenerationTests(GenerationFixture fixture)
                 Assert.True(destinations.Add(normalizedDestination),
                     $"Plugin '{pluginName}' skill '{skill}' has a case-insensitive destination conflict at '{normalizedDestination}'.");
 
-                foreach (var platform in new[] { "claude", "codex" })
+                foreach (var platform in new[] { "claude", "codex", "agent-plugins" })
                 {
                     var generatedPath = Path.Combine(
                         fixture.MarketplaceRoot, "plugins", platform, pluginName, "skills", skill, "references",

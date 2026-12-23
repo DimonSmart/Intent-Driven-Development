@@ -74,6 +74,22 @@ internal static class YamlFrontMatterWriter
         return string.Join(Environment.NewLine, lines);
     }
 
+    public static string BuildPortableSkillFrontMatter(string skillName, SkillDescription skillDescription)
+    {
+        // Agent Skills permits string-valued metadata; invocation policy remains a client responsibility.
+        var lines = new List<string>
+        {
+            "---",
+            $"name: {ToYamlString(skillName)}",
+            $"description: {ToYamlString(skillDescription.Description)}",
+            "metadata:",
+            $"  idd.invocation: {QuoteYamlString(skillDescription.Invocation.ToString().ToLowerInvariant())}",
+            $"  idd.exposure: {QuoteYamlString(skillDescription.Exposure.ToString().ToLowerInvariant())}",
+            "---"
+        };
+        return string.Join(Environment.NewLine, lines);
+    }
+
     public static string QuoteYamlString(string value) => JsonSerializer.Serialize(value);
 
     private static string ToYamlValue(JsonElement value) =>
