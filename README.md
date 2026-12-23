@@ -8,6 +8,10 @@
   <strong>Durable product intent for disposable implementations.</strong>
 </p>
 
+**Install with your agent:** send it [this repository URL](https://github.com/DimonSmart/Intent-Driven-Development)
+and say “Install IDD.” No additional prompt is needed.
+[Installation instructions for agents](#installation-instructions-for-agents) · [Manual setup](#quick-start)
+
 [**Explore the interactive IDD diagrams**](https://dimonsmart.github.io/Intent-Driven-Development/) — Overview, Intent Lifecycle, Factory Execution, and Quality & Conformance.
 
 ## COSMIC Functional Size Measurement
@@ -121,30 +125,33 @@ Windows Codex users can switch between published and local IDD using
 
 Install the core `idd-intent` plugin. For complex, multi-step implementation tasks, you can also install the optional `idd-factory` plugin.
 
-### Let your coding agent install IDD
+### Installation instructions for agents
 
-You can give your agent this request instead of running installation commands
-yourself:
+If the user asks you to install IDD and gives you this repository URL, use
+this procedure. Perform the installation through the current agent host
+rather than merely returning commands, whenever its capabilities and the
+user's authorization allow it.
 
-```text
-Install IDD Intent from https://github.com/DimonSmart/Intent-Driven-Development.
-Follow its README Quick Start for the current agent host. Install the plugin,
-verify it is available, and tell me if a new session is required.
-Do not initialize or modify this project yet.
-```
+1. Identify the **active host** and its plugin-installation mechanism. Use
+   the corresponding instructions below (Claude Code, Codex, or portable
+   Agent Plugins). The published source is the `marketplace` branch of
+   `DimonSmart/Intent-Driven-Development`, not `main`.
+2. Inspect existing plugin registrations. Install and enable `idd-intent`
+   by default. Install `idd-factory` only if requested; it needs the
+   matching Intent version. If the requested installation is already
+   enabled and current, report that instead of reinstalling.
+3. Use the host's supported installation mechanism. Preserve existing
+   agent configuration and the target repository. Do not copy IDD
+   instructions into the target project as a substitute for installing.
+   If a command or permission is unavailable, state exactly what the user
+   must do; do not claim installation succeeded.
+4. Verify the installed and enabled plugin(s), their versions and skill
+   resources. See [Verify Installation](docs/verify-installation.md).
+   Report the result and whether the user must start a fresh agent session
+   to load the skills. Do not claim runtime compatibility from a download alone.
 
-For agent-driven installation, detect the active host and use its supported
-plugin installer (see the native commands below). Use the published
-`marketplace` branch, not the source branch. Check for an existing installation
-before adding or updating it. Install `idd-intent` by default; add
-`idd-factory` only when requested. A Factory request requires both plugins
-at matching versions. Do not copy plugin files into the project or simulate
-an installed skill by pasting its Markdown into the conversation.
-
-Verify the registered plugin and its version using the host's supported
-inspection tools, then start a new session when needed. If the host cannot
-install plugins, report what it supports instead of claiming success.
-Installation is separate from project initialization.
+Installation does not initialize the current repository. Run
+`idd-project-init` only when the user asks to set up IDD in that project.
 
 ### Claude Code
 
@@ -179,15 +186,19 @@ install the following complete package directories from the published
 | [IDD Factory](https://github.com/DimonSmart/Intent-Driven-Development/tree/marketplace/plugins/agent-plugins/idd-factory) | `plugins/agent-plugins/idd-factory` |
 
 Use the host's install-from-repository/folder feature. If it requires a local
-folder, obtain the published branch once and select these directories; do not
-copy only the individual `SKILL.md` files. They include root `plugin.json`
+folder, obtain the published branch once in the host's managed plugin storage
+(outside the target project) and select these directories. For hosts needing a
+checkout, clone `https://github.com/DimonSmart/Intent-Driven-Development.git`
+with `--branch marketplace --depth 1`. Retain the complete package rather than
+copying individual `SKILL.md` files. They include root `plugin.json`
 manifests (Agent Plugins 1.1.0), standard Agent Skills, references and assets.
 Use the same published version of both plugins when installing Factory.
 
 The package standard does not define a universal installation command or
 guarantee every host can execute every workflow. Hosts must support the relevant
 workspace operations and IDD's invocation/exposure policy
-(`metadata.idd.invocation`, `metadata.idd.exposure` in skill front matter).
+(the string keys `idd.invocation` and `idd.exposure` in the skill front matter
+`metadata` map).
 Factory additionally requires fresh native nested agents and blocking terminal
 waits. Existing Codex and Claude marketplace commands remain unchanged.
 
