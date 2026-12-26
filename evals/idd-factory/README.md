@@ -3,6 +3,8 @@
 The live Factory evaluation validates the current native-agent architecture
 rather than the removed .NET runtime.
 
+For a portable, black-box comparison of ordinary agents and IDD across evolving requirements, see [Expense report evaluation](../expense-report-evolution/README.md).
+
 ## Scenario
 
 `TwoStepCatalog` requires two sequential implementation tasks:
