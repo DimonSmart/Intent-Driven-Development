@@ -44,7 +44,9 @@ IDD organizes product knowledge so the answer can move closer to **yes**.
 
 In a small evolving-requirements experiment, an ordinary coding agent and an IDD-assisted agent both passed all 18 independent final xUnit tests. Their implementations were similarly compact. The difference was what remained in the repository: the IDD-assisted agent maintained one current specification and durable regression checks as requirements changed.
 
-This is evidence of knowledge preservation, a useful foundation for maintainability, not yet proof that subsequent changes are faster or cheaper. See the [experiment, results, and limitations](evals/expense-report-evolution/README.md#observed-live-trial).
+In a follow-up with fresh GPT-6 Luna agents and no previous conversation, both completed the new request, but the ordinary agent lost a previously agreed accounting rule. The IDD-assisted agent preserved it: **33/33 tests passed with IDD versus 29/33 without**. The four failures reflect one missing rule, not four unrelated defects.
+
+These small paired trials illustrate knowledge preservation and handoff correctness, not a statistically established speed or cost advantage. See the [first experiment](evals/expense-report-evolution/README.md#observed-live-trial) and the [fresh-agent handoff](evals/expense-report-evolution/handoff/README.md).
 
 ## Real-world IDD Showcase
 
