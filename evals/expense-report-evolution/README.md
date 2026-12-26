@@ -31,3 +31,29 @@ Run three independent trials each: ordinary agent and the IDD-enabled agent, wit
 ## Judge self-check
 
 Validated with .NET SDK 10.0.100 and the pinned xUnit packages, using actual `dotnet test` runs. The unimplemented starter failed all 18 cases. Temporary manual implementations of stages 1 and 2 passed 6/18 and 7/18 final cases respectively; a correct manual final implementation passed all 18. The temporary implementations are not part of the task workspace. This validates the judge, not either agent's ability to solve the task.
+
+## Observed live trial
+
+On 2026-12-26, two independent live LLM agents completed the three prompts in sequence. One worked without IDD; the other explicitly used the published IDD Intent 2.0.120 skill files (marketplace commit `5482bbb`). Both started from the same C# contract. The final judge was withheld during implementation, and each snapshot was evaluated afterward with the same frozen xUnit suite and the original contract.
+
+| Observation | Ordinary agent | IDD-assisted agent |
+| --- | --- | --- |
+| Stage 1 snapshot against final judge | 5/18 | 5/18 |
+| Stage 2 snapshot against final judge | 6/18 | 6/18 |
+| Final snapshot against final judge | 18/18 | 18/18 |
+| Fixed public contract preserved | Yes | Yes |
+| Current product specification maintained across changes | No dedicated specification | One updated in place |
+| Agent-authored regression checks | Temporary smoke checks | Persistent check project |
+| Additional human intervention | None | One verification-policy initialization choice |
+
+Both final implementations were similarly compact and used comparable deterministic aggregation logic. Intermediate counts reflect the **final** judge applied retrospectively, not failure to satisfy the requirements available at those stages.
+
+### Interpretation
+
+The ordinary agent solved the task. This trial did not reveal an improvement in the correctness or compactness of the implementation from using IDD. The observable benefit was in the artifacts left behind: the IDD agent kept the current product rules explicitly recorded, removed superseded rules as requirements changed, and retained its own regression checks in the project.
+
+That distinction matters when software outlives a conversation. A future coding agent should be able to recover what the product is supposed to do from the repository, without relying on the original chat or treating the current code as its own specification. IDD aims to make that knowledge durable across changes of implementation, model, and developer.
+
+**Limitations:** this is one paired portable trial, not a statistically meaningful comparison. Maintainability was inferred from the retained artifacts; the cost or success of a subsequent handoff was not measured. Native Codex initialization failed before inference, so native Factory execution was not evaluated. Exact token, cost, and comparable elapsed-time measurements were unavailable. The trial agents were instructed not to access future prompts or the judge; the shared environment was not an adversarial security isolation test. The additional initialization question is also a real source of friction. No trial solution is included in this repository.
+
+A stronger follow-up would repeat the experiment across fresh sessions and models: hand each completed repository to a new agent without the earlier conversation, reveal a fourth change, and compare requirement retention, independent acceptance results, human interventions, and cost. This would test the hypothesized maintainability benefit directly rather than infer it from documentation alone.

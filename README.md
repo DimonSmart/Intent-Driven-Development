@@ -38,6 +38,14 @@ IDD organizes product knowledge so the answer can move closer to **yes**.
 - **Replaceable implementations.** Product knowledge survives refactoring, tool changes, agent changes, and rewrites.
 - **Git owns history.** Specifications stay current; Git records how they and the implementation changed.
 
+## What does IDD actually improve?
+
+**IDD is designed to preserve product knowledge across changes, not necessarily to produce better code on every individual task.**
+
+In a small evolving-requirements experiment, an ordinary coding agent and an IDD-assisted agent both passed all 18 independent final xUnit tests. Their implementations were similarly compact. The difference was what remained in the repository: the IDD-assisted agent maintained one current specification and durable regression checks as requirements changed.
+
+This is evidence of knowledge preservation, a useful foundation for maintainability, not yet proof that subsequent changes are faster or cheaper. See the [experiment, results, and limitations](evals/expense-report-evolution/README.md#observed-live-trial).
+
 ## Real-world IDD Showcase
 
 IDD is used in substantial public projects, not only small examples. **[CSharpFar](https://github.com/DimonSmart/CSharpFar)** includes a custom terminal window and UI subsystem, dual-panel file management, remote providers, and extensive behavior specifications. **[CSharpGit](https://github.com/DimonSmart/CSharpGit)** applies durable Intent to a cross-platform Git desktop client with history editing, repository-state coordination, and platform-specific presentation concerns.
